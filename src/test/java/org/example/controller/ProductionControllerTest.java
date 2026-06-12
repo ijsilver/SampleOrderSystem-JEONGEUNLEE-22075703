@@ -79,23 +79,34 @@ class ProductionControllerTest {
     // ── completeProduction ───────────────────────────────────────────────────
 
     @Test
-    @DisplayName("수량만큼 생산하면 주문이 CONFIRMED가 된다")
-    void 수량만큼_생산하면_주문이_CONFIRMED가_된다() {
+    @DisplayName("FIFO 맨 앞 주문의 생산수량이 1 증가한다")
+    void FIFO_맨_앞_주문의_생산수량이_1_증가한다() {
+        Order first  = makeProducingOrder(3);
+        makeProducingOrder(5); // 두 번째는 건드리지 않아야 함
+
+        controller.completeProduction();
+
+        assertEquals(1, orderRepo.findById(first.getId()).get().getProducedQuantity());
+    }
+
+    @Test
+    @DisplayName("수량만큼 생산하면 FIFO 맨 앞 주문이 CONFIRMED가 된다")
+    void 수량만큼_생산하면_FIFO_맨_앞_주문이_CONFIRMED가_된다() {
         Order order = makeProducingOrder(3);
 
-        controller.completeProduction(order.getId());
-        controller.completeProduction(order.getId());
-        controller.completeProduction(order.getId());
+        controller.completeProduction();
+        controller.completeProduction();
+        controller.completeProduction();
 
         assertEquals(OrderStatus.CONFIRMED, orderRepo.findById(order.getId()).get().getStatus());
     }
 
     @Test
-    @DisplayName("1개 생산 시 수량 미달이면 PRODUCING 상태를 유지한다")
+    @DisplayName("1개 생산 후 수량 미달이면 PRODUCING 상태를 유지한다")
     void 생산_1개_처리_수량_미달이면_PRODUCING_유지한다() {
         Order order = makeProducingOrder(3);
 
-        controller.completeProduction(order.getId());
+        controller.completeProduction();
 
         assertEquals(OrderStatus.PRODUCING, orderRepo.findById(order.getId()).get().getStatus());
         assertEquals(1, orderRepo.findById(order.getId()).get().getProducedQuantity());
@@ -104,30 +115,31 @@ class ProductionControllerTest {
     @Test
     @DisplayName("생산 완료 시 성공 메시지를 출력한다")
     void 생산_완료_시_성공_메시지를_출력한다() {
-        Order order = makeProducingOrder(1);
+        makeProducingOrder(1);
 
-        controller.completeProduction(order.getId());
+        controller.completeProduction();
 
         assertTrue(view.messages.stream().anyMatch(m -> m.contains("완료")));
     }
 
     @Test
-    @DisplayName("존재하지 않는 주문을 생산 완료하면 거부한다")
-    void 존재하지_않는_주문을_생산_완료하면_거부한다() {
-        controller.completeProduction(999L);
+    @DisplayName("PRODUCING 주문이 없으면 생산 완료를 거부한다")
+    void PRODUCING_주문이_없으면_생산_완료를_거부한다() {
+        controller.completeProduction();
 
         assertTrue(view.hasError());
     }
 
     @Test
-    @DisplayName("PRODUCING이 아닌 주문은 생산 완료할 수 없다")
-    void PRODUCING이_아닌_주문은_생산_완료할_수_없다() {
-        Order reserved = new Order(1L, "테스트고객", 10); // RESERVED 상태
-        orderRepo.save(reserved);
+    @DisplayName("앞 주문 완료 후 다음 FIFO 주문이 처리된다")
+    void 앞_주문_완료_후_다음_FIFO_주문이_처리된다() {
+        Order first  = makeProducingOrder(1); // 1개면 바로 완료
+        Order second = makeProducingOrder(5);
 
-        controller.completeProduction(reserved.getId());
+        controller.completeProduction(); // first 완료 → CONFIRMED
+        controller.completeProduction(); // second 처리 시작
 
-        assertTrue(view.hasError());
-        assertEquals(OrderStatus.RESERVED, orderRepo.findById(reserved.getId()).get().getStatus());
+        assertEquals(OrderStatus.CONFIRMED, orderRepo.findById(first.getId()).get().getStatus());
+        assertEquals(1, orderRepo.findById(second.getId()).get().getProducedQuantity());
     }
 }

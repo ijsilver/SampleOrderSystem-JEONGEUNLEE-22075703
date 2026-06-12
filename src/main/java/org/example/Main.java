@@ -255,9 +255,7 @@ public class Main {
     static void doCompleteProduction() {
         println("  [ 생산 큐 ]");
         prodCtrl.listProductionQueue();
-        print("  완료할 주문 ID > ");
-        try { prodCtrl.completeProduction(Long.parseLong(sc.nextLine().trim())); }
-        catch (NumberFormatException e) { println("  [ERROR] 숫자를 입력해 주세요."); }
+        prodCtrl.completeProduction();
     }
 
     // ── 더미 데이터 ───────────────────────────────────────────────────────────

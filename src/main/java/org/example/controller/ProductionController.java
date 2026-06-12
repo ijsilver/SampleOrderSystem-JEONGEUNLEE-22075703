@@ -58,25 +58,24 @@ public class ProductionController {
         }
     }
 
-    public void completeProduction(Long orderId) {
-        Order order = orderRepository.findById(orderId).orElse(null);
+    public void completeProduction() {
+        Order order = orderRepository.findAll().stream()
+                .filter(o -> o.getStatus() == OrderStatus.PRODUCING)
+                .min(Comparator.comparing(Order::getId))
+                .orElse(null);
         if (order == null) {
-            view.showError("존재하지 않는 주문입니다: " + orderId);
-            return;
-        }
-        if (order.getStatus() != OrderStatus.PRODUCING) {
-            view.showError("PRODUCING 상태의 주문만 생산할 수 있습니다.");
+            view.showError("생산 중인 주문이 없습니다.");
             return;
         }
         order.setProducedQuantity(order.getProducedQuantity() + 1);
         if (order.getProducedQuantity() >= order.getQuantity()) {
             order.setStatus(OrderStatus.CONFIRMED);
-            orderRepository.update(orderId, order);
-            view.showMessage("생산 완료: 주문ID=" + orderId
+            orderRepository.update(order.getId(), order);
+            view.showMessage("생산 완료: 주문ID=" + order.getId()
                     + " (" + order.getProducedQuantity() + "/" + order.getQuantity() + "개)");
         } else {
-            orderRepository.update(orderId, order);
-            view.showMessage("생산 중: 주문ID=" + orderId
+            orderRepository.update(order.getId(), order);
+            view.showMessage("생산 중: 주문ID=" + order.getId()
                     + " (" + order.getProducedQuantity() + "/" + order.getQuantity() + "개)");
         }
     }
