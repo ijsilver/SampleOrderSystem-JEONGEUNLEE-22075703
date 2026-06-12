@@ -67,16 +67,10 @@ public class ProductionController {
             view.showError("생산 중인 주문이 없습니다.");
             return;
         }
-        order.setProducedQuantity(order.getProducedQuantity() + 1);
-        if (order.getProducedQuantity() >= order.getQuantity()) {
-            order.setStatus(OrderStatus.CONFIRMED);
-            orderRepository.update(order.getId(), order);
-            view.showMessage("생산 완료: 주문ID=" + order.getId()
-                    + " (" + order.getProducedQuantity() + "/" + order.getQuantity() + "개)");
-        } else {
-            orderRepository.update(order.getId(), order);
-            view.showMessage("생산 중: 주문ID=" + order.getId()
-                    + " (" + order.getProducedQuantity() + "/" + order.getQuantity() + "개)");
-        }
+        order.setProducedQuantity(order.getQuantity());
+        order.setStatus(OrderStatus.CONFIRMED);
+        orderRepository.update(order.getId(), order);
+        view.showMessage("생산 완료: 주문ID=" + order.getId()
+                + " (" + order.getQuantity() + "개 완료)");
     }
 }

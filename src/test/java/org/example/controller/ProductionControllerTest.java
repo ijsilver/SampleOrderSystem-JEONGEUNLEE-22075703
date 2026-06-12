@@ -79,43 +79,30 @@ class ProductionControllerTest {
     // ── completeProduction ───────────────────────────────────────────────────
 
     @Test
-    @DisplayName("FIFO 맨 앞 주문의 생산수량이 1 증가한다")
-    void FIFO_맨_앞_주문의_생산수량이_1_증가한다() {
-        Order first  = makeProducingOrder(3);
-        makeProducingOrder(5); // 두 번째는 건드리지 않아야 함
+    @DisplayName("생산 완료 처리하면 FIFO 맨 앞 주문이 CONFIRMED가 된다")
+    void 생산_완료_처리하면_FIFO_맨_앞_주문이_CONFIRMED가_된다() {
+        Order first  = makeProducingOrder(10);
+        makeProducingOrder(5);
 
         controller.completeProduction();
 
-        assertEquals(1, orderRepo.findById(first.getId()).get().getProducedQuantity());
+        assertEquals(OrderStatus.CONFIRMED, orderRepo.findById(first.getId()).get().getStatus());
     }
 
     @Test
-    @DisplayName("수량만큼 생산하면 FIFO 맨 앞 주문이 CONFIRMED가 된다")
-    void 수량만큼_생산하면_FIFO_맨_앞_주문이_CONFIRMED가_된다() {
-        Order order = makeProducingOrder(3);
-
-        controller.completeProduction();
-        controller.completeProduction();
-        controller.completeProduction();
-
-        assertEquals(OrderStatus.CONFIRMED, orderRepo.findById(order.getId()).get().getStatus());
-    }
-
-    @Test
-    @DisplayName("1개 생산 후 수량 미달이면 PRODUCING 상태를 유지한다")
-    void 생산_1개_처리_수량_미달이면_PRODUCING_유지한다() {
-        Order order = makeProducingOrder(3);
+    @DisplayName("생산 완료 시 주문수량 전체가 producedQuantity에 반영된다")
+    void 생산_완료_시_주문수량_전체가_producedQuantity에_반영된다() {
+        Order order = makeProducingOrder(20);
 
         controller.completeProduction();
 
-        assertEquals(OrderStatus.PRODUCING, orderRepo.findById(order.getId()).get().getStatus());
-        assertEquals(1, orderRepo.findById(order.getId()).get().getProducedQuantity());
+        assertEquals(20, orderRepo.findById(order.getId()).get().getProducedQuantity());
     }
 
     @Test
     @DisplayName("생산 완료 시 성공 메시지를 출력한다")
     void 생산_완료_시_성공_메시지를_출력한다() {
-        makeProducingOrder(1);
+        makeProducingOrder(10);
 
         controller.completeProduction();
 
@@ -133,13 +120,13 @@ class ProductionControllerTest {
     @Test
     @DisplayName("앞 주문 완료 후 다음 FIFO 주문이 처리된다")
     void 앞_주문_완료_후_다음_FIFO_주문이_처리된다() {
-        Order first  = makeProducingOrder(1); // 1개면 바로 완료
+        Order first  = makeProducingOrder(10);
         Order second = makeProducingOrder(5);
 
-        controller.completeProduction(); // first 완료 → CONFIRMED
-        controller.completeProduction(); // second 처리 시작
+        controller.completeProduction(); // first 완료
+        controller.completeProduction(); // second 완료
 
         assertEquals(OrderStatus.CONFIRMED, orderRepo.findById(first.getId()).get().getStatus());
-        assertEquals(1, orderRepo.findById(second.getId()).get().getProducedQuantity());
+        assertEquals(OrderStatus.CONFIRMED, orderRepo.findById(second.getId()).get().getStatus());
     }
 }
