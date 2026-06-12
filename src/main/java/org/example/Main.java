@@ -36,6 +36,8 @@ public class Main {
         shippingCtrl = new ShippingController(orderRepo, new ShippingView());
         dashCtrl     = new DashboardController(orderRepo, sampleRepo, new DashboardView());
 
+        initDummyData();
+
         println(DLINE);
         println("  반도체 시료 수주발주관리 시스템 (S-Semi)");
         println(DLINE);
@@ -261,6 +263,35 @@ public class Main {
         print("  완료할 주문 ID > ");
         try { prodCtrl.completeProduction(Long.parseLong(sc.nextLine().trim())); }
         catch (NumberFormatException e) { println("  [ERROR] 숫자를 입력해 주세요."); }
+    }
+
+    // ── 더미 데이터 ───────────────────────────────────────────────────────────
+
+    static void initDummyData() {
+        // 시료 3종 등록
+        Sample alpha = new Sample("알파-100", 0.92);
+        alpha.setStock(50); alpha.setProductionCapacity(100); alpha.setProductionTime(30);
+        sampleRepo.save(alpha);
+
+        Sample beta = new Sample("베타-200", 0.85);
+        beta.setStock(3); beta.setProductionCapacity(80); beta.setProductionTime(45);
+        sampleRepo.save(beta);
+
+        Sample gamma = new Sample("감마-300X", 0.78);
+        gamma.setStock(200); gamma.setProductionCapacity(150); gamma.setProductionTime(60);
+        sampleRepo.save(gamma);
+
+        // 주문 접수 (RESERVED)
+        orderCtrl.placeOrder(1L, 10, "일반");   // 알파 10개 — 재고 충분 → CONFIRMED 예정
+        orderCtrl.placeOrder(2L, 20, "긴급");   // 베타 20개 — 재고 부족 → PRODUCING 예정
+        orderCtrl.placeOrder(3L, 50, "일반");   // 감마 50개 — 재고 충분 → CONFIRMED 예정
+        orderCtrl.placeOrder(1L, 5,  "긴급");   // 알파 5개  — 재고 충분 → CONFIRMED 예정
+
+        // 주문 확정 처리 (재고 자동 판단)
+        orderRepo.findAll().forEach(o -> orderCtrl.confirmOrder(o.getId()));
+
+        // 감마 주문(ID=3) 출하까지 완료
+        shippingCtrl.shipOrder(3L);
     }
 
     // ── 유틸 ─────────────────────────────────────────────────────────────────
