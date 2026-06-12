@@ -55,6 +55,8 @@ public class OrderController {
         Sample sample = sampleRepository.findById(order.getSampleId()).get();
         if (sample.getStock() >= order.getQuantity()) {
             order.setStatus(OrderStatus.CONFIRMED);
+            sample.setStock(sample.getStock() - order.getQuantity());
+            sampleRepository.update(sample.getId(), sample);
             view.showMessage("주문 확정 완료: " + orderId);
         } else {
             order.setStatus(OrderStatus.PRODUCING);

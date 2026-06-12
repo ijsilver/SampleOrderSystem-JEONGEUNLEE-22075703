@@ -190,6 +190,36 @@ class OrderControllerTest {
         assertTrue(view.hasError());
     }
 
+    @Test
+    @DisplayName("주문 확정 시 재고가 차감된다")
+    void 주문_확정_시_재고가_차감된다() {
+        Sample sample = sampleRepo.findById(1L).get();
+        sample.setStock(20);
+        sampleRepo.update(1L, sample);
+
+        controller.placeOrder(1L, 10, "일반");
+        Long orderId = orderRepo.findAll().get(0).getId();
+
+        controller.confirmOrder(orderId);
+
+        assertEquals(10, sampleRepo.findById(1L).get().getStock());
+    }
+
+    @Test
+    @DisplayName("재고 부족으로 PRODUCING 전환 시 재고는 차감되지 않는다")
+    void 재고_부족으로_PRODUCING_전환_시_재고는_차감되지_않는다() {
+        Sample sample = sampleRepo.findById(1L).get();
+        sample.setStock(5);
+        sampleRepo.update(1L, sample);
+
+        controller.placeOrder(1L, 10, "일반");
+        Long orderId = orderRepo.findAll().get(0).getId();
+
+        controller.confirmOrder(orderId);
+
+        assertEquals(5, sampleRepo.findById(1L).get().getStock());
+    }
+
     // ── cancelOrder ──────────────────────────────────────────────────────────
 
     @Test
