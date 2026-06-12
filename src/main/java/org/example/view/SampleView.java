@@ -7,8 +7,8 @@ import java.util.List;
 public class SampleView {
 
     public void showSample(Sample sample) {
-        System.out.printf("  [%d] %s (수율: %.0f%%)%n",
-                sample.getId(), sample.getName(), sample.getYield() * 100);
+        System.out.printf("  [%d] %s (수율: %.0f%%, 재고: %d개)%n",
+                sample.getId(), sample.getName(), sample.getYield() * 100, sample.getStock());
     }
 
     public void showAllSamples(List<Sample> samples) {
