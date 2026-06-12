@@ -54,18 +54,26 @@ public class OrderController {
         }
         Sample sample = sampleRepository.findById(order.getSampleId()).get();
         if (sample.getStock() >= order.getQuantity()) {
-            order.setStatus(OrderStatus.CONFIRMED);
-            sample.setStock(sample.getStock() - order.getQuantity());
-            sampleRepository.update(sample.getId(), sample);
-            view.showMessage("주문 확정 완료: " + orderId);
+            confirmWithStock(order, sample);
         } else {
-            int shortage = order.getQuantity() - sample.getStock();
-            int productionQty = (int) Math.ceil(shortage / sample.getYield());
-            order.setProductionQuantity(productionQty);
-            order.setStatus(OrderStatus.PRODUCING);
-            view.showMessage("재고 부족 — 생산 등록: " + orderId + " (생산수량=" + productionQty + ")");
+            confirmWithProduction(order, sample);
         }
         orderRepository.update(orderId, order);
+    }
+
+    private void confirmWithStock(Order order, Sample sample) {
+        sample.setStock(sample.getStock() - order.getQuantity());
+        sampleRepository.update(sample.getId(), sample);
+        order.setStatus(OrderStatus.CONFIRMED);
+        view.showMessage("주문 확정 완료: " + order.getId());
+    }
+
+    private void confirmWithProduction(Order order, Sample sample) {
+        int shortage = order.getQuantity() - sample.getStock();
+        int productionQty = (int) Math.ceil(shortage / sample.getYield());
+        order.setProductionQuantity(productionQty);
+        order.setStatus(OrderStatus.PRODUCING);
+        view.showMessage("재고 부족 — 생산 등록: " + order.getId() + " (생산수량=" + productionQty + ")");
     }
 
     public void cancelOrder(Long orderId) {
