@@ -6,12 +6,13 @@ import java.util.List;
 
 public class ProductionView {
 
-    public void showProductionOrder(int seq, Order order, double yield, int requiredBatches, int totalMinutes) {
+    public void showProductionOrder(int seq, Order order, double yield,
+                                    int timePerUnit, int remainMinutes, long elapsedMinutes) {
         System.out.printf("  %d. 주문ID=%-3d 시료ID=%d, 고객=%s, 주문수량=%d개 | 현재 생산량: %d개%n",
                 seq, order.getId(), order.getSampleId(), order.getCustomerName(),
                 order.getQuantity(), order.getProducedQuantity());
-        System.out.printf("     수율: %.0f%% | 필요 배치: %d회 | 총 예상시간: %d분%n",
-                yield * 100, requiredBatches, totalMinutes);
+        System.out.printf("     수율: %.0f%% | 개당 생산시간: %d분 | 경과: %d분 | 남은시간: %d분%n",
+                yield * 100, timePerUnit, elapsedMinutes, remainMinutes);
     }
 
     public void showProductionQueue(List<Order> orders) {
@@ -20,7 +21,7 @@ public class ProductionView {
             return;
         }
         for (int i = 0; i < orders.size(); i++) {
-            showProductionOrder(i + 1, orders.get(i), 0, 0, 0);
+            showProductionOrder(i + 1, orders.get(i), 0, 0, 0, 0);
         }
     }
 

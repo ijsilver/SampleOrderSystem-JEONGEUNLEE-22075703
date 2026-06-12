@@ -114,7 +114,7 @@ public class Main {
         try { capacity = Integer.parseInt(sc.nextLine().trim()); }
         catch (NumberFormatException e) { println("  [ERROR] 숫자를 입력해 주세요."); return; }
 
-        print("  생산 시간 (분) > ");
+        print("  개당 생산시간 (분) > ");
         int time;
         try { time = Integer.parseInt(sc.nextLine().trim()); }
         catch (NumberFormatException e) { println("  [ERROR] 숫자를 입력해 주세요."); return; }

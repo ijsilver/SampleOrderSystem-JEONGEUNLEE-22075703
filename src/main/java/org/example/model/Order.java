@@ -30,6 +30,9 @@ public class Order {
     @JsonProperty("createdAt")
     private LocalDateTime createdAt;
 
+    @JsonProperty("productionStartedAt")
+    private LocalDateTime productionStartedAt;
+
     public Order() {}
 
     public Order(Long sampleId, String customerName, int quantity) {
@@ -60,7 +63,17 @@ public class Order {
     public void setProducedQuantity(int producedQuantity) { this.producedQuantity = producedQuantity; }
 
     public OrderStatus getStatus() { return status; }
-    public void setStatus(OrderStatus status) { this.status = status; }
+    public void setStatus(OrderStatus status) {
+        if (status == OrderStatus.PRODUCING && this.productionStartedAt == null) {
+            this.productionStartedAt = LocalDateTime.now();
+        }
+        this.status = status;
+    }
+
+    public LocalDateTime getProductionStartedAt() { return productionStartedAt; }
+    public void setProductionStartedAt(LocalDateTime productionStartedAt) {
+        this.productionStartedAt = productionStartedAt;
+    }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }

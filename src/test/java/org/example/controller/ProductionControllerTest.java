@@ -79,19 +79,32 @@ class ProductionControllerTest {
     // ── completeProduction ───────────────────────────────────────────────────
 
     @Test
-    @DisplayName("생산 완료 처리하면 주문이 CONFIRMED가 된다")
-    void 생산_완료_처리하면_주문이_CONFIRMED가_된다() {
-        Order order = makeProducingOrder(10);
+    @DisplayName("수량만큼 생산하면 주문이 CONFIRMED가 된다")
+    void 수량만큼_생산하면_주문이_CONFIRMED가_된다() {
+        Order order = makeProducingOrder(3);
 
+        controller.completeProduction(order.getId());
+        controller.completeProduction(order.getId());
         controller.completeProduction(order.getId());
 
         assertEquals(OrderStatus.CONFIRMED, orderRepo.findById(order.getId()).get().getStatus());
     }
 
     @Test
+    @DisplayName("1개 생산 시 수량 미달이면 PRODUCING 상태를 유지한다")
+    void 생산_1개_처리_수량_미달이면_PRODUCING_유지한다() {
+        Order order = makeProducingOrder(3);
+
+        controller.completeProduction(order.getId());
+
+        assertEquals(OrderStatus.PRODUCING, orderRepo.findById(order.getId()).get().getStatus());
+        assertEquals(1, orderRepo.findById(order.getId()).get().getProducedQuantity());
+    }
+
+    @Test
     @DisplayName("생산 완료 시 성공 메시지를 출력한다")
     void 생산_완료_시_성공_메시지를_출력한다() {
-        Order order = makeProducingOrder(10);
+        Order order = makeProducingOrder(1);
 
         controller.completeProduction(order.getId());
 
