@@ -1,132 +1,113 @@
-# Plan.md — TDD 싸이클 #3
+# Plan.md — TDD 싸이클 #4
 
 ## 목표 기능
-**주문 확정 / 취소** — `OrderController.confirmOrder()` 및 `cancelOrder()`
+**생산 관리** — `ProductionController.listProductionQueue()` 및 `completeProduction()`
 
-PRD 근거: FR-03-1~5 (RESERVED 목록 조회, 재고 판단, CONFIRMED/PRODUCING 전환, REJECTED 전환)
+PRD 근거: FR-04-1~5 (생산 큐 조회, 생산 수량 계산, FIFO, 생산 완료 → CONFIRMED)
 
 ---
 
 ## 이번 싸이클에서 변경/추가할 파일
 
-| 파일 | 변경 내용 |
-|------|-----------|
-| `model/Sample.java` | `stock` 필드 추가 (현재 보유 수량) |
-| `controller/OrderController.java` | `confirmOrder()`, `cancelOrder()` 구현 |
-| `controller/OrderControllerTest.java` | 확정/취소 테스트 7개 추가 |
+| 파일 | 내용 |
+|------|------|
+| `model/Sample.java` | `productionCapacity`, `productionTime` 필드 추가 |
+| `controller/ProductionController.java` | 생산 큐 조회, 생산 완료 처리 |
+| `view/ProductionView.java` | 생산 정보 출력 View |
+| `fake/FakeProductionView.java` | 테스트용 View |
+| `controller/ProductionControllerTest.java` | 7개 테스트 |
 
 ---
 
-## Sample 모델 변경
+## Sample 모델 추가 필드
 
-`stock` 필드를 추가한다. 재고 판단의 기준이 된다.
+생산 수량·시간 계산에 필요한 두 필드를 추가한다.
+
+| 필드 | 타입 | 설명 |
+|------|------|------|
+| `productionCapacity` | int | 1회 생산 용량 |
+| `productionTime` | int | 1회 생산 시간 (분) |
+
+**필요 생산 수량 공식**: `ceil(주문수량 / (productionCapacity × 0.9))`  
+**예상 생산 시간 공식**: `productionTime × 필요생산수량`
+
+---
+
+## ProductionController 설계
 
 ```java
-// 추가
-private int stock;
-
-public int getStock() { return stock; }
-public void setStock(int stock) { this.stock = stock; }
+public ProductionController(
+    Repository<Order, Long> orderRepository,
+    Repository<Sample, Long> sampleRepository,
+    ProductionView view
+)
 ```
 
-생성자 `Sample(String name, double yield)`는 유지하고,
-`stock`은 별도 setter로 설정하거나 새 생성자를 추가한다.
+### listProductionQueue()
+- `PRODUCING` 상태 주문만 필터링
+- `createdAt` 오름차순 정렬 (FIFO)
+- 각 주문의 필요 생산 수량, 예상 생산 시간도 함께 출력
 
----
-
-## confirmOrder 설계
-
-```
-confirmOrder(orderId)
-  ├─ 주문 미존재 → 오류
-  ├─ 주문 상태가 RESERVED가 아님 → 오류
-  ├─ 시료 재고(stock) >= 주문 수량(quantity)
-  │       └─ 주문 상태 → CONFIRMED
-  └─ 시료 재고(stock) < 주문 수량(quantity)
-          └─ 주문 상태 → PRODUCING
-```
-
-재고 차감은 이번 싸이클 범위 밖으로 둔다 (싸이클 #4 생산관리에서 다룸).
-
----
-
-## cancelOrder 설계
-
-```
-cancelOrder(orderId)
-  ├─ 주문 미존재 → 오류
-  ├─ 주문 상태가 RESERVED가 아님 → 오류
-  └─ 주문 상태 → REJECTED
-```
+### completeProduction(orderId)
+- 주문 미존재 → 오류
+- 주문 상태가 `PRODUCING`이 아님 → 오류
+- 주문 상태 `PRODUCING` → `CONFIRMED` 전환
 
 ---
 
 ## 작성할 테스트 목록
 
-### confirmOrder
-
 | # | 테스트 메서드명 | 검증 내용 |
 |---|----------------|-----------|
-| 1 | `재고가_충분하면_주문을_CONFIRMED으로_확정한다` | stock=20, qty=10 → 상태 CONFIRMED |
-| 2 | `재고가_부족하면_주문을_PRODUCING으로_전환한다` | stock=5, qty=10 → 상태 PRODUCING |
-| 3 | `재고와_수량이_같으면_CONFIRMED으로_확정한다` | stock=10, qty=10 → 상태 CONFIRMED (경계값) |
-| 4 | `존재하지_않는_주문을_확정하면_거부한다` | orderId=999 → 오류 |
-| 5 | `RESERVED가_아닌_주문은_확정할_수_없다` | 이미 CONFIRMED인 주문 → 오류 |
-
-### cancelOrder
-
-| # | 테스트 메서드명 | 검증 내용 |
-|---|----------------|-----------|
-| 6 | `RESERVED_주문을_취소하면_REJECTED가_된다` | RESERVED → 상태 REJECTED |
-| 7 | `존재하지_않는_주문을_취소하면_거부한다` | orderId=999 → 오류 |
-| 8 | `RESERVED가_아닌_주문은_취소할_수_없다` | CONFIRMED인 주문 → 오류 |
+| 1 | `PRODUCING_주문_목록을_조회한다` | PRODUCING 주문 2건만 출력 (RESERVED는 제외) |
+| 2 | `생산_큐는_FIFO_순서로_조회된다` | 먼저 접수된 주문이 목록 앞에 위치 |
+| 3 | `PRODUCING_주문이_없으면_빈_목록_메시지를_출력한다` | "생산 중인 주문 없음" 출력 |
+| 4 | `생산_완료_처리하면_주문이_CONFIRMED가_된다` | PRODUCING → CONFIRMED |
+| 5 | `생산_완료_시_성공_메시지를_출력한다` | 완료 메시지 포함 확인 |
+| 6 | `존재하지_않는_주문을_생산_완료하면_거부한다` | orderId=999 → 오류 |
+| 7 | `PRODUCING이_아닌_주문은_생산_완료할_수_없다` | RESERVED 주문 → 오류 |
 
 ---
 
 ## 예상 테스트 구조
 
 ```java
-@Test
-@DisplayName("재고가 충분하면 주문을 CONFIRMED으로 확정한다")
-void 재고가_충분하면_주문을_CONFIRMED으로_확정한다() {
-    // given
-    Sample sample = new Sample("시료A", 0.9);
+@BeforeEach
+void setUp() {
+    orderRepo = new FakeRepository<>();
+    sampleRepo = new FakeRepository<>();
+    view = new FakeProductionView();
+    controller = new ProductionController(orderRepo, sampleRepo, view);
+
+    // stock=0 → confirmOrder 시 PRODUCING으로 전환됨
+    Sample sample = new Sample("테스트시료", 0.9);
     sample.setId(1L);
-    sample.setStock(20);          // 재고 20개
+    sample.setStock(0);
+    sample.setProductionCapacity(100);
+    sample.setProductionTime(30);
     sampleRepo.save(sample);
+}
 
-    controller.placeOrder(1L, 10, "일반");   // 수량 10개 주문
-    Long orderId = orderRepo.findAll().get(0).getId();
-
-    // when
-    controller.confirmOrder(orderId);
-
-    // then
-    Order confirmed = orderRepo.findAll().get(0);
-    assertEquals(OrderStatus.CONFIRMED, confirmed.getStatus());
+// FIFO 검증용 헬퍼: PRODUCING 상태 주문 직접 삽입
+private Order makeProducingOrder(Long sampleId, int quantity) {
+    Order order = new Order(sampleId, quantity, "일반");
+    order.setStatus(OrderStatus.PRODUCING);
+    return orderRepo.save(order);
 }
 ```
 
 ---
 
-## 엣지 케이스
+## FIFO 구현 방식
 
-- 재고 경계값: stock == quantity → CONFIRMED (같으면 충분으로 판단)
-- 재고 0인 경우: stock=0, qty=1 → PRODUCING
-- 이미 CONFIRMED/PRODUCING/REJECTED/RELEASE 상태 → 확정/취소 불가
-
----
-
-## FakeRepository update() 활용
-
-상태 변경은 `orderRepository.update(orderId, updatedOrder)`를 사용한다.
-`FakeRepository.update()`는 싸이클 #2에서 이미 구현돼 있다.
+`Order.createdAt`이 `LocalDateTime.now()`로 설정되므로, 동시에 생성되면 순서가 불명확할 수 있다.
+테스트에서는 **orderId(Long) 오름차순**을 FIFO 기준으로 삼고,
+`listProductionQueue()`는 `id` 오름차순으로 정렬한다.
 
 ---
 
 ## 다음 싸이클 예고
 
-싸이클 #4: `ProductionController` — 생산 큐 관리 및 생산 완료 처리
-- PRODUCING 주문 목록 조회
-- 생산 완료 처리 → CONFIRMED 전환
-- FIFO 큐 순서 검증
+싸이클 #5: `ShippingController` — 출하 처리
+- CONFIRMED 주문 목록 조회
+- 출하 처리 → RELEASE 전환
