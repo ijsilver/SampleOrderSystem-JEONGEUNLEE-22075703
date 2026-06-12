@@ -57,7 +57,7 @@ public class DashboardController {
     }
 
     private String stockStatus(int stock, int activeQty) {
-        if (stock == 0) return "재고0";
+        if (stock == 0) return "고갈";
         if (stock < activeQty) return "부족";
         return "여유";
     }

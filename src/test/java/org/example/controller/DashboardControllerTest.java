@@ -122,6 +122,6 @@ class DashboardControllerTest {
 
         controller.showInventorySummary();
 
-        assertEquals("재고0", view.shownEntries.get(0).stockStatus);
+        assertEquals("고갈", view.shownEntries.get(0).stockStatus);
     }
 }
