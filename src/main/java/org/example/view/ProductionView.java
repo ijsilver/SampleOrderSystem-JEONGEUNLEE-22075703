@@ -6,10 +6,10 @@ import java.util.List;
 
 public class ProductionView {
 
-    public void showProductionOrder(Order order, int requiredQty, int estimatedMinutes) {
-        System.out.printf("  [%d] 시료ID=%d, 주문수량=%d, 필요생산=%d, 예상시간=%d분%n",
-                order.getId(), order.getSampleId(), order.getQuantity(),
-                requiredQty, estimatedMinutes);
+    public void showProductionOrder(int seq, Order order) {
+        System.out.printf("  %d. 주문ID=%-3d 시료ID=%d, 고객=%s, 주문수량=%d개 | 현재 생산량: %d개%n",
+                seq, order.getId(), order.getSampleId(), order.getCustomerName(),
+                order.getQuantity(), order.getProducedQuantity());
     }
 
     public void showProductionQueue(List<Order> orders) {
@@ -17,7 +17,9 @@ public class ProductionView {
             showMessage("생산 중인 주문 없음");
             return;
         }
-        orders.forEach(o -> showProductionOrder(o, 0, 0));
+        for (int i = 0; i < orders.size(); i++) {
+            showProductionOrder(i + 1, orders.get(i));
+        }
     }
 
     public void showMessage(String message) {
