@@ -220,6 +220,40 @@ class OrderControllerTest {
         assertEquals(5, sampleRepo.findById(1L).get().getStock());
     }
 
+    @Test
+    @DisplayName("재고 부족 시 부족분에 수율 적용한 생산수량을 설정한다")
+    void 재고_부족_시_부족분에_수율_적용한_생산수량을_설정한다() {
+        // stock=5, qty=20, yield=0.9 → shortage=15 → productionQty=ceil(15/0.9)=17
+        Sample sample = sampleRepo.findById(1L).get();
+        sample.setStock(5);
+        sample.setYield(0.9);
+        sampleRepo.update(1L, sample);
+
+        controller.placeOrder(1L, "홍길동", 20);
+        Long orderId = orderRepo.findAll().get(0).getId();
+
+        controller.confirmOrder(orderId);
+
+        assertEquals(17, orderRepo.findById(orderId).get().getProductionQuantity());
+    }
+
+    @Test
+    @DisplayName("재고가 0이면 전체 주문수량에 수율 적용한 생산수량을 설정한다")
+    void 재고가_0이면_전체_주문수량에_수율_적용한_생산수량을_설정한다() {
+        // stock=0, qty=10, yield=0.9 → shortage=10 → productionQty=ceil(10/0.9)=12
+        Sample sample = sampleRepo.findById(1L).get();
+        sample.setStock(0);
+        sample.setYield(0.9);
+        sampleRepo.update(1L, sample);
+
+        controller.placeOrder(1L, "홍길동", 10);
+        Long orderId = orderRepo.findAll().get(0).getId();
+
+        controller.confirmOrder(orderId);
+
+        assertEquals(12, orderRepo.findById(orderId).get().getProductionQuantity());
+    }
+
     // ── cancelOrder ──────────────────────────────────────────────────────────
 
     @Test

@@ -24,6 +24,9 @@ public class Order {
     @JsonProperty("producedQuantity")
     private int producedQuantity;
 
+    @JsonProperty("productionQuantity")
+    private int productionQuantity;
+
     @JsonProperty("status")
     private OrderStatus status;
 
@@ -61,6 +64,9 @@ public class Order {
 
     public int getProducedQuantity() { return producedQuantity; }
     public void setProducedQuantity(int producedQuantity) { this.producedQuantity = producedQuantity; }
+
+    public int getProductionQuantity() { return productionQuantity; }
+    public void setProductionQuantity(int productionQuantity) { this.productionQuantity = productionQuantity; }
 
     public OrderStatus getStatus() { return status; }
     public void setStatus(OrderStatus status) {

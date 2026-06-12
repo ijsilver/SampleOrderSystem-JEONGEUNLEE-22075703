@@ -90,13 +90,16 @@ class ProductionControllerTest {
     }
 
     @Test
-    @DisplayName("생산 완료 시 주문수량 전체가 producedQuantity에 반영된다")
-    void 생산_완료_시_주문수량_전체가_producedQuantity에_반영된다() {
+    @DisplayName("생산 완료 시 productionQuantity가 producedQuantity에 반영된다")
+    void 생산_완료_시_productionQuantity가_producedQuantity에_반영된다() {
+        // productionQuantity=17이면 생산 완료 후 producedQuantity도 17
         Order order = makeProducingOrder(20);
+        order.setProductionQuantity(17);
+        orderRepo.update(order.getId(), order);
 
         controller.completeProduction();
 
-        assertEquals(20, orderRepo.findById(order.getId()).get().getProducedQuantity());
+        assertEquals(17, orderRepo.findById(order.getId()).get().getProducedQuantity());
     }
 
     @Test
@@ -128,5 +131,40 @@ class ProductionControllerTest {
 
         assertEquals(OrderStatus.CONFIRMED, orderRepo.findById(first.getId()).get().getStatus());
         assertEquals(OrderStatus.CONFIRMED, orderRepo.findById(second.getId()).get().getStatus());
+    }
+
+    @Test
+    @DisplayName("생산 완료 시 수율 적용 양품이 재고에 추가되고 주문수량만큼 차감된다")
+    void 생산_완료_시_수율_적용_양품이_재고에_추가되고_주문수량만큼_차감된다() {
+        // stock=5, order.qty=20, productionQuantity=17, yield=0.9
+        // goodUnits = floor(17*0.9) = 15
+        // stock: 5+15-20 = 0
+        Sample sample = sampleRepo.findById(1L).get();
+        sample.setStock(5);
+        sampleRepo.update(1L, sample);
+
+        Order order = makeProducingOrder(20);
+        order.setProductionQuantity(17);
+        orderRepo.update(order.getId(), order);
+
+        controller.completeProduction();
+
+        assertEquals(0, sampleRepo.findById(1L).get().getStock());
+    }
+
+    @Test
+    @DisplayName("재고가 0인 상태에서 생산 완료 시 수율 적용 양품으로 주문을 충족한다")
+    void 재고가_0인_상태에서_생산_완료_시_수율_적용_양품으로_주문을_충족한다() {
+        // stock=0, order.qty=10, productionQuantity=12, yield=0.9
+        // goodUnits = floor(12*0.9) = 10
+        // stock: 0+10-10 = 0
+        Order order = makeProducingOrder(10);
+        order.setProductionQuantity(12);
+        orderRepo.update(order.getId(), order);
+
+        controller.completeProduction();
+
+        assertEquals(OrderStatus.CONFIRMED, orderRepo.findById(order.getId()).get().getStatus());
+        assertEquals(0, sampleRepo.findById(1L).get().getStock());
     }
 }

@@ -59,8 +59,11 @@ public class OrderController {
             sampleRepository.update(sample.getId(), sample);
             view.showMessage("주문 확정 완료: " + orderId);
         } else {
+            int shortage = order.getQuantity() - sample.getStock();
+            int productionQty = (int) Math.ceil(shortage / sample.getYield());
+            order.setProductionQuantity(productionQty);
             order.setStatus(OrderStatus.PRODUCING);
-            view.showMessage("재고 부족 — 생산 등록: " + orderId);
+            view.showMessage("재고 부족 — 생산 등록: " + orderId + " (생산수량=" + productionQty + ")");
         }
         orderRepository.update(orderId, order);
     }

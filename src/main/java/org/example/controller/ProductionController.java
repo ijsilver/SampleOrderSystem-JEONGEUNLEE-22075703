@@ -45,7 +45,7 @@ public class ProductionController {
             if (sampleOpt.isPresent()) {
                 Sample sample = sampleOpt.get();
                 int timePerUnit   = sample.getProductionTime();
-                int remaining     = order.getQuantity() - order.getProducedQuantity();
+                int remaining     = order.getProductionQuantity() - order.getProducedQuantity();
                 int remainMinutes = remaining * timePerUnit;
                 long elapsedMinutes = order.getProductionStartedAt() != null
                         ? Duration.between(order.getProductionStartedAt(), now).toMinutes()
@@ -67,10 +67,18 @@ public class ProductionController {
             view.showError("생산 중인 주문이 없습니다.");
             return;
         }
-        order.setProducedQuantity(order.getQuantity());
+        Optional<Sample> sampleOpt = sampleRepository.findById(order.getSampleId());
+        if (sampleOpt.isPresent()) {
+            Sample sample = sampleOpt.get();
+            int productionQty = order.getProductionQuantity();
+            int goodUnits = (int) Math.floor(productionQty * sample.getYield());
+            sample.setStock(sample.getStock() + goodUnits - order.getQuantity());
+            sampleRepository.update(sample.getId(), sample);
+        }
+        order.setProducedQuantity(order.getProductionQuantity());
         order.setStatus(OrderStatus.CONFIRMED);
         orderRepository.update(order.getId(), order);
         view.showMessage("생산 완료: 주문ID=" + order.getId()
-                + " (" + order.getQuantity() + "개 완료)");
+                + " (생산=" + order.getProductionQuantity() + "개, 주문완료=" + order.getQuantity() + "개)");
     }
 }
