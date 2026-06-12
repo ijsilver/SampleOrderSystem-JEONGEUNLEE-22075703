@@ -109,11 +109,6 @@ public class Main {
         try { stock = Integer.parseInt(sc.nextLine().trim()); }
         catch (NumberFormatException e) { println("  [ERROR] 숫자를 입력해 주세요."); return; }
 
-        print("  생산 용량 (1회) > ");
-        int capacity;
-        try { capacity = Integer.parseInt(sc.nextLine().trim()); }
-        catch (NumberFormatException e) { println("  [ERROR] 숫자를 입력해 주세요."); return; }
-
         print("  개당 생산시간 (분) > ");
         int time;
         try { time = Integer.parseInt(sc.nextLine().trim()); }
@@ -124,10 +119,9 @@ public class Main {
         // addSample 후 재고/생산 정보 업데이트
         sampleRepo.findAll().stream()
                 .filter(s -> s.getName().equals(name))
-                .reduce((a, b) -> b) // 가장 마지막 저장된 시료
+                .reduce((a, b) -> b)
                 .ifPresent(s -> {
                     s.setStock(stock);
-                    s.setProductionCapacity(capacity);
                     s.setProductionTime(time);
                     sampleRepo.update(s.getId(), s);
                 });
@@ -271,15 +265,15 @@ public class Main {
     static void initDummyData() {
         // 시료 3종 등록
         Sample alpha = new Sample("알파-100", 0.92);
-        alpha.setStock(50); alpha.setProductionCapacity(100); alpha.setProductionTime(30);
+        alpha.setStock(50); alpha.setProductionTime(30);
         sampleRepo.save(alpha);
 
         Sample beta = new Sample("베타-200", 0.85);
-        beta.setStock(3); beta.setProductionCapacity(80); beta.setProductionTime(45);
+        beta.setStock(3); beta.setProductionTime(45);
         sampleRepo.save(beta);
 
         Sample gamma = new Sample("감마-300X", 0.78);
-        gamma.setStock(200); gamma.setProductionCapacity(150); gamma.setProductionTime(60);
+        gamma.setStock(200); gamma.setProductionTime(60);
         sampleRepo.save(gamma);
 
         // 주문 접수 (RESERVED)
