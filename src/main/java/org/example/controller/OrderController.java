@@ -1,6 +1,7 @@
 package org.example.controller;
 
 import org.example.model.Order;
+import org.example.model.OrderStatus;
 import org.example.model.Sample;
 import org.example.repository.Repository;
 import org.example.view.OrderView;
@@ -39,5 +40,41 @@ public class OrderController {
 
     public void listOrders() {
         view.showAllOrders(orderRepository.findAll());
+    }
+
+    public void confirmOrder(Long orderId) {
+        Order order = orderRepository.findById(orderId).orElse(null);
+        if (order == null) {
+            view.showError("존재하지 않는 주문입니다: " + orderId);
+            return;
+        }
+        if (order.getStatus() != OrderStatus.RESERVED) {
+            view.showError("RESERVED 상태의 주문만 확정할 수 있습니다.");
+            return;
+        }
+        Sample sample = sampleRepository.findById(order.getSampleId()).get();
+        if (sample.getStock() >= order.getQuantity()) {
+            order.setStatus(OrderStatus.CONFIRMED);
+            view.showMessage("주문 확정 완료: " + orderId);
+        } else {
+            order.setStatus(OrderStatus.PRODUCING);
+            view.showMessage("재고 부족 — 생산 등록: " + orderId);
+        }
+        orderRepository.update(orderId, order);
+    }
+
+    public void cancelOrder(Long orderId) {
+        Order order = orderRepository.findById(orderId).orElse(null);
+        if (order == null) {
+            view.showError("존재하지 않는 주문입니다: " + orderId);
+            return;
+        }
+        if (order.getStatus() != OrderStatus.RESERVED) {
+            view.showError("RESERVED 상태의 주문만 취소할 수 있습니다.");
+            return;
+        }
+        order.setStatus(OrderStatus.REJECTED);
+        orderRepository.update(orderId, order);
+        view.showMessage("주문 취소 완료: " + orderId);
     }
 }

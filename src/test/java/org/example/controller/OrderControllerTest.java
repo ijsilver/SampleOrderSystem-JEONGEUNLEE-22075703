@@ -117,4 +117,114 @@ class OrderControllerTest {
 
         assertTrue(view.messages.stream().anyMatch(m -> m.contains("접수된 주문 없음")));
     }
+
+    // ── confirmOrder ─────────────────────────────────────────────────────────
+
+    @Test
+    @DisplayName("재고가 충분하면 주문을 CONFIRMED으로 확정한다")
+    void 재고가_충분하면_주문을_CONFIRMED으로_확정한다() {
+        Sample sample = sampleRepo.findById(1L).get();
+        sample.setStock(20);
+        sampleRepo.update(1L, sample);
+
+        controller.placeOrder(1L, 10, "일반");
+        Long orderId = orderRepo.findAll().get(0).getId();
+
+        controller.confirmOrder(orderId);
+
+        assertEquals(OrderStatus.CONFIRMED, orderRepo.findAll().get(0).getStatus());
+    }
+
+    @Test
+    @DisplayName("재고가 부족하면 주문을 PRODUCING으로 전환한다")
+    void 재고가_부족하면_주문을_PRODUCING으로_전환한다() {
+        Sample sample = sampleRepo.findById(1L).get();
+        sample.setStock(5);
+        sampleRepo.update(1L, sample);
+
+        controller.placeOrder(1L, 10, "일반");
+        Long orderId = orderRepo.findAll().get(0).getId();
+
+        controller.confirmOrder(orderId);
+
+        assertEquals(OrderStatus.PRODUCING, orderRepo.findAll().get(0).getStatus());
+    }
+
+    @Test
+    @DisplayName("재고와 수량이 같으면 CONFIRMED으로 확정한다")
+    void 재고와_수량이_같으면_CONFIRMED으로_확정한다() {
+        Sample sample = sampleRepo.findById(1L).get();
+        sample.setStock(10);
+        sampleRepo.update(1L, sample);
+
+        controller.placeOrder(1L, 10, "일반");
+        Long orderId = orderRepo.findAll().get(0).getId();
+
+        controller.confirmOrder(orderId);
+
+        assertEquals(OrderStatus.CONFIRMED, orderRepo.findAll().get(0).getStatus());
+    }
+
+    @Test
+    @DisplayName("존재하지 않는 주문을 확정하면 거부한다")
+    void 존재하지_않는_주문을_확정하면_거부한다() {
+        controller.confirmOrder(999L);
+
+        assertTrue(view.hasError());
+    }
+
+    @Test
+    @DisplayName("RESERVED가 아닌 주문은 확정할 수 없다")
+    void RESERVED가_아닌_주문은_확정할_수_없다() {
+        Sample sample = sampleRepo.findById(1L).get();
+        sample.setStock(20);
+        sampleRepo.update(1L, sample);
+
+        controller.placeOrder(1L, 10, "일반");
+        Long orderId = orderRepo.findAll().get(0).getId();
+        controller.confirmOrder(orderId);   // CONFIRMED 상태로 전환
+        view.errors.clear();
+
+        controller.confirmOrder(orderId);   // 이미 CONFIRMED → 거부
+
+        assertTrue(view.hasError());
+    }
+
+    // ── cancelOrder ──────────────────────────────────────────────────────────
+
+    @Test
+    @DisplayName("RESERVED 주문을 취소하면 REJECTED가 된다")
+    void RESERVED_주문을_취소하면_REJECTED가_된다() {
+        controller.placeOrder(1L, 10, "일반");
+        Long orderId = orderRepo.findAll().get(0).getId();
+
+        controller.cancelOrder(orderId);
+
+        assertEquals(OrderStatus.REJECTED, orderRepo.findAll().get(0).getStatus());
+    }
+
+    @Test
+    @DisplayName("존재하지 않는 주문을 취소하면 거부한다")
+    void 존재하지_않는_주문을_취소하면_거부한다() {
+        controller.cancelOrder(999L);
+
+        assertTrue(view.hasError());
+    }
+
+    @Test
+    @DisplayName("RESERVED가 아닌 주문은 취소할 수 없다")
+    void RESERVED가_아닌_주문은_취소할_수_없다() {
+        Sample sample = sampleRepo.findById(1L).get();
+        sample.setStock(20);
+        sampleRepo.update(1L, sample);
+
+        controller.placeOrder(1L, 10, "일반");
+        Long orderId = orderRepo.findAll().get(0).getId();
+        controller.confirmOrder(orderId);   // CONFIRMED 상태로 전환
+        view.errors.clear();
+
+        controller.cancelOrder(orderId);    // CONFIRMED → 취소 불가
+
+        assertTrue(view.hasError());
+    }
 }

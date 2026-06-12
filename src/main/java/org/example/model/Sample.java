@@ -18,6 +18,9 @@ public class Sample {
     @JsonProperty("yield")
     private double yield;
 
+    @JsonProperty("stock")
+    private int stock;
+
     public Sample() {}
 
     public Sample(String name, double yield) {
@@ -37,6 +40,9 @@ public class Sample {
 
     public double getYield() { return yield; }
     public void setYield(double yield) { this.yield = yield; }
+
+    public int getStock() { return stock; }
+    public void setStock(int stock) { this.stock = stock; }
 
     @Override
     public String toString() {
