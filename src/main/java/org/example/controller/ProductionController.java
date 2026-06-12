@@ -10,7 +10,6 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
 
 public class ProductionController {
 
@@ -41,20 +40,19 @@ public class ProductionController {
         LocalDateTime now = LocalDateTime.now();
         for (int i = 0; i < queue.size(); i++) {
             Order order = queue.get(i);
-            Optional<Sample> sampleOpt = sampleRepository.findById(order.getSampleId());
-            if (sampleOpt.isPresent()) {
-                Sample sample = sampleOpt.get();
-                int timePerUnit   = sample.getProductionTime();
-                int remaining     = order.getProductionQuantity() - order.getProducedQuantity();
-                int remainMinutes = remaining * timePerUnit;
-                long elapsedMinutes = order.getProductionStartedAt() != null
-                        ? Duration.between(order.getProductionStartedAt(), now).toMinutes()
-                        : 0;
-                view.showProductionOrder(i + 1, order, sample.getYield(),
-                        timePerUnit, remainMinutes, elapsedMinutes);
-            } else {
+            Sample sample = sampleRepository.findById(order.getSampleId()).orElse(null);
+            if (sample == null) {
                 view.showProductionOrder(i + 1, order, 0, 0, 0, 0);
+                continue;
             }
+            int timePerUnit   = sample.getProductionTime();
+            int remaining     = order.getProductionQuantity() - order.getProducedQuantity();
+            int remainMinutes = remaining * timePerUnit;
+            long elapsedMinutes = order.getProductionStartedAt() != null
+                    ? Duration.between(order.getProductionStartedAt(), now).toMinutes()
+                    : 0;
+            view.showProductionOrder(i + 1, order, sample.getYield(),
+                    timePerUnit, remainMinutes, elapsedMinutes);
         }
     }
 
@@ -67,24 +65,20 @@ public class ProductionController {
             view.showError("생산 중인 주문이 없습니다.");
             return;
         }
-        Optional<Sample> sampleOpt = sampleRepository.findById(order.getSampleId());
-        if (sampleOpt.isPresent()) {
-            Sample sample = sampleOpt.get();
-            int productionQty = order.getProductionQuantity();
-            int goodUnits = (int) Math.floor(productionQty * sample.getYield());
-            sample.setStock(sample.getStock() + goodUnits - order.getQuantity());
-            sampleRepository.update(sample.getId(), sample);
-            order.setProducedQuantity(productionQty);
-            order.setStatus(OrderStatus.CONFIRMED);
-            orderRepository.update(order.getId(), order);
-            view.showMessage(String.format(
-                    "생산 완료: 주문ID=%d | 생산 %d개 → 양품 %d개 | 주문 %d개 확정",
-                    order.getId(), productionQty, goodUnits, order.getQuantity()));
+        Sample sample = sampleRepository.findById(order.getSampleId()).orElse(null);
+        if (sample == null) {
+            view.showError("시료 정보를 찾을 수 없습니다: sampleId=" + order.getSampleId());
             return;
         }
-        order.setProducedQuantity(order.getProductionQuantity());
+        int productionQty = order.getProductionQuantity();
+        int goodUnits = (int) Math.floor(productionQty * sample.getYield());
+        sample.setStock(sample.getStock() + goodUnits - order.getQuantity());
+        sampleRepository.update(sample.getId(), sample);
+        order.setProducedQuantity(productionQty);
         order.setStatus(OrderStatus.CONFIRMED);
         orderRepository.update(order.getId(), order);
-        view.showMessage("생산 완료: 주문ID=" + order.getId());
+        view.showMessage(String.format(
+                "생산 완료: 주문ID=%d | 생산 %d개 → 양품 %d개 | 주문 %d개 확정",
+                order.getId(), productionQty, goodUnits, order.getQuantity()));
     }
 }
