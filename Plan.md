@@ -1,82 +1,109 @@
-# Plan.md — TDD 싸이클 #2
+# Plan.md — TDD 싸이클 #3
 
 ## 목표 기능
-**시료 주문 접수** — `OrderController.placeOrder()` 및 `listOrders()`
+**주문 확정 / 취소** — `OrderController.confirmOrder()` 및 `cancelOrder()`
 
-PRD 근거: FR-02-1 (주문 요청), FR-02-2 (초기 상태 RESERVED), FR-02-3 (주문 목록 조회)
-
----
-
-## 이번 싸이클에서 추가할 파일
-
-| 파일 | 위치 | 설명 |
-|------|------|------|
-| `OrderStatus.java` | `model/` | 주문 상태 enum (RESERVED, PRODUCING, CONFIRMED, RELEASE, REJECTED) |
-| `Order.java` | `model/` | 주문 엔티티 (id, sampleId, quantity, orderType, status, createdAt) |
-| `OrderView.java` | `view/` | 주문 출력 View |
-| `OrderController.java` | `controller/` | 주문 접수·조회 로직 (골격 → GREEN에서 구현) |
-| `FakeOrderView.java` | `test/.../fake/` | 테스트용 메시지 캡처 View |
-| `OrderControllerTest.java` | `test/.../controller/` | 9개 테스트 |
+PRD 근거: FR-03-1~5 (RESERVED 목록 조회, 재고 판단, CONFIRMED/PRODUCING 전환, REJECTED 전환)
 
 ---
 
-## OrderController 생성자 설계
+## 이번 싸이클에서 변경/추가할 파일
+
+| 파일 | 변경 내용 |
+|------|-----------|
+| `model/Sample.java` | `stock` 필드 추가 (현재 보유 수량) |
+| `controller/OrderController.java` | `confirmOrder()`, `cancelOrder()` 구현 |
+| `controller/OrderControllerTest.java` | 확정/취소 테스트 7개 추가 |
+
+---
+
+## Sample 모델 변경
+
+`stock` 필드를 추가한다. 재고 판단의 기준이 된다.
 
 ```java
-public OrderController(
-    Repository<Order, Long> orderRepository,
-    Repository<Sample, Long> sampleRepository,  // 시료 존재 여부 검증용
-    OrderView view
-)
+// 추가
+private int stock;
+
+public int getStock() { return stock; }
+public void setStock(int stock) { this.stock = stock; }
 ```
 
-주문 접수 시 `sampleRepository`로 시료 존재 여부를 확인한다.
+생성자 `Sample(String name, double yield)`는 유지하고,
+`stock`은 별도 setter로 설정하거나 새 생성자를 추가한다.
+
+---
+
+## confirmOrder 설계
+
+```
+confirmOrder(orderId)
+  ├─ 주문 미존재 → 오류
+  ├─ 주문 상태가 RESERVED가 아님 → 오류
+  ├─ 시료 재고(stock) >= 주문 수량(quantity)
+  │       └─ 주문 상태 → CONFIRMED
+  └─ 시료 재고(stock) < 주문 수량(quantity)
+          └─ 주문 상태 → PRODUCING
+```
+
+재고 차감은 이번 싸이클 범위 밖으로 둔다 (싸이클 #4 생산관리에서 다룸).
+
+---
+
+## cancelOrder 설계
+
+```
+cancelOrder(orderId)
+  ├─ 주문 미존재 → 오류
+  ├─ 주문 상태가 RESERVED가 아님 → 오류
+  └─ 주문 상태 → REJECTED
+```
 
 ---
 
 ## 작성할 테스트 목록
 
+### confirmOrder
+
 | # | 테스트 메서드명 | 검증 내용 |
 |---|----------------|-----------|
-| 1 | `주문을_정상_접수한다` | 유효한 sampleId·수량·주문유형 → 저장소에 저장, 성공 메시지 |
-| 2 | `접수된_주문의_초기_상태는_RESERVED이다` | 저장된 주문의 status == RESERVED |
-| 3 | `수량이_0이면_주문을_거부한다` | quantity = 0 → 오류, 저장 안 됨 |
-| 4 | `수량이_음수이면_주문을_거부한다` | quantity = -1 → 오류, 저장 안 됨 |
-| 5 | `주문유형이_null이면_주문을_거부한다` | orderType = null → 오류 |
-| 6 | `주문유형이_빈_문자열이면_주문을_거부한다` | orderType = "" → 오류 |
-| 7 | `존재하지_않는_시료_ID로_주문하면_거부한다` | sampleRepo에 없는 ID → 오류, 저장 안 됨 |
-| 8 | `주문_목록을_조회한다` | 주문 3건 접수 후 listOrders() → 3건 출력 |
-| 9 | `주문이_없으면_빈_목록_메시지를_출력한다` | 빈 저장소에서 listOrders() → "접수된 주문 없음" 출력 |
+| 1 | `재고가_충분하면_주문을_CONFIRMED으로_확정한다` | stock=20, qty=10 → 상태 CONFIRMED |
+| 2 | `재고가_부족하면_주문을_PRODUCING으로_전환한다` | stock=5, qty=10 → 상태 PRODUCING |
+| 3 | `재고와_수량이_같으면_CONFIRMED으로_확정한다` | stock=10, qty=10 → 상태 CONFIRMED (경계값) |
+| 4 | `존재하지_않는_주문을_확정하면_거부한다` | orderId=999 → 오류 |
+| 5 | `RESERVED가_아닌_주문은_확정할_수_없다` | 이미 CONFIRMED인 주문 → 오류 |
+
+### cancelOrder
+
+| # | 테스트 메서드명 | 검증 내용 |
+|---|----------------|-----------|
+| 6 | `RESERVED_주문을_취소하면_REJECTED가_된다` | RESERVED → 상태 REJECTED |
+| 7 | `존재하지_않는_주문을_취소하면_거부한다` | orderId=999 → 오류 |
+| 8 | `RESERVED가_아닌_주문은_취소할_수_없다` | CONFIRMED인 주문 → 오류 |
 
 ---
 
 ## 예상 테스트 구조
 
 ```java
-@BeforeEach
-void setUp() {
-    orderRepo = new FakeRepository<>();
-    sampleRepo = new FakeRepository<>();
-    view = new FakeOrderView();
-    controller = new OrderController(orderRepo, sampleRepo, view);
-
-    // 테스트용 시료 사전 등록
-    Sample sample = new Sample("테스트시료", 0.9);
-    sample.setId(1L);
-    sampleRepo.save(sample);
-}
-
 @Test
-@DisplayName("주문을 정상 접수한다")
-void 주문을_정상_접수한다() {
-    // given: sampleId=1L, quantity=10, orderType="일반"
+@DisplayName("재고가 충분하면 주문을 CONFIRMED으로 확정한다")
+void 재고가_충분하면_주문을_CONFIRMED으로_확정한다() {
+    // given
+    Sample sample = new Sample("시료A", 0.9);
+    sample.setId(1L);
+    sample.setStock(20);          // 재고 20개
+    sampleRepo.save(sample);
+
+    controller.placeOrder(1L, 10, "일반");   // 수량 10개 주문
+    Long orderId = orderRepo.findAll().get(0).getId();
 
     // when
-    controller.placeOrder(1L, 10, "일반");
+    controller.confirmOrder(orderId);
 
     // then
-    assertEquals(1, orderRepo.findAll().size());
-    assertTrue(view.messages.stream().anyMatch(m -> m.contains("접수")));
+    Order confirmed = orderRepo.findAll().get(0);
+    assertEquals(OrderStatus.CONFIRMED, confirmed.getStatus());
 }
 ```
 
@@ -84,35 +111,22 @@ void 주문을_정상_접수한다() {
 
 ## 엣지 케이스
 
-- 수량 경계값: 1 (허용), 0 (거부), -1 (거부)
-- 주문유형 공백(`"  "`) → 거부
-- 존재하지 않는 sampleId (예: 999L) → 거부
+- 재고 경계값: stock == quantity → CONFIRMED (같으면 충분으로 판단)
+- 재고 0인 경우: stock=0, qty=1 → PRODUCING
+- 이미 CONFIRMED/PRODUCING/REJECTED/RELEASE 상태 → 확정/취소 불가
 
 ---
 
-## FakeRepository 보완
+## FakeRepository update() 활용
 
-현재 `FakeRepository.findById()`가 항상 `Optional.empty()`를 반환한다.
-이번 싸이클에서 시료 존재 여부 검증에 `findById`가 필요하므로 동작하도록 수정한다.
-
-```java
-// FakeRepository에 추가
-@Override
-public Optional<T> findById(Long id) {
-    return store.stream()
-            .filter(e -> id.equals(getId(e)))
-            .findFirst();
-}
-```
-
-단, `getId()`를 리플렉션 없이 처리하기 위해 `FakeRepository`에 id 추적 Map을 추가하거나,
-저장 시 id를 직접 부여하는 방식으로 구현한다.
+상태 변경은 `orderRepository.update(orderId, updatedOrder)`를 사용한다.
+`FakeRepository.update()`는 싸이클 #2에서 이미 구현돼 있다.
 
 ---
 
 ## 다음 싸이클 예고
 
-싸이클 #3: `OrderController.confirmOrder()` — 주문 확정/취소
-- 재고 충분 → CONFIRMED
-- 재고 부족 → PRODUCING (생산 자동 등록)
-- 취소 → REJECTED
+싸이클 #4: `ProductionController` — 생산 큐 관리 및 생산 완료 처리
+- PRODUCING 주문 목록 조회
+- 생산 완료 처리 → CONFIRMED 전환
+- FIFO 큐 순서 검증
