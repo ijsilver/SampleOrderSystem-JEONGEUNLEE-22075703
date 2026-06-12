@@ -4,7 +4,7 @@ import org.example.model.Sample;
 
 import java.util.List;
 
-public class SampleView {
+public class SampleView extends BaseView {
 
     public void showSample(Sample sample) {
         System.out.printf("  [%d] %s (수율: %.0f%%, 재고: %d개, 생산시간: %d분)%n",
@@ -20,11 +20,5 @@ public class SampleView {
         samples.forEach(this::showSample);
     }
 
-    public void showMessage(String message) {
-        System.out.println("  >> " + message);
-    }
 
-    public void showError(String error) {
-        System.out.println("  [ERROR] " + error);
-    }
 }

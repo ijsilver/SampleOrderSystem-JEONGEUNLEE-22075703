@@ -6,7 +6,7 @@ import org.example.model.Sample;
 import java.util.List;
 import java.util.Map;
 
-public class DashboardView {
+public class DashboardView extends BaseView {
 
     public static class InventoryEntry {
         public final Sample sample;
@@ -40,11 +40,5 @@ public class DashboardView {
                 e.sample.getName(), e.sample.getStock(), e.activeOrderQty, e.stockStatus));
     }
 
-    public void showMessage(String message) {
-        System.out.println("  >> " + message);
-    }
 
-    public void showError(String error) {
-        System.out.println("  [ERROR] " + error);
-    }
 }

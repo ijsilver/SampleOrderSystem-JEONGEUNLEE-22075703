@@ -4,7 +4,7 @@ import org.example.model.Order;
 
 import java.util.List;
 
-public class OrderView {
+public class OrderView extends BaseView {
 
     public void showOrder(Order order) {
         System.out.printf("  [%d] 시료ID=%d, 고객=%s, 수량=%d, 상태=%s%n",
@@ -20,11 +20,5 @@ public class OrderView {
         orders.forEach(this::showOrder);
     }
 
-    public void showMessage(String message) {
-        System.out.println("  >> " + message);
-    }
 
-    public void showError(String error) {
-        System.out.println("  [ERROR] " + error);
-    }
 }

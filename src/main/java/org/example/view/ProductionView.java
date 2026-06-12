@@ -4,7 +4,7 @@ import org.example.model.Order;
 
 import java.util.List;
 
-public class ProductionView {
+public class ProductionView extends BaseView {
 
     public void showProductionOrder(int seq, Order order, double yield,
                                     int timePerUnit, int remainMinutes, long elapsedMinutes) {
@@ -26,11 +26,5 @@ public class ProductionView {
         }
     }
 
-    public void showMessage(String message) {
-        System.out.println("  >> " + message);
-    }
 
-    public void showError(String error) {
-        System.out.println("  [ERROR] " + error);
-    }
 }
