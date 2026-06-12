@@ -7,9 +7,9 @@ import java.util.List;
 public class OrderView {
 
     public void showOrder(Order order) {
-        System.out.printf("  [%d] 시료ID=%d, 수량=%d, 유형=%s, 상태=%s%n",
-                order.getId(), order.getSampleId(), order.getQuantity(),
-                order.getOrderType(), order.getStatus());
+        System.out.printf("  [%d] 시료ID=%d, 고객=%s, 수량=%d, 상태=%s%n",
+                order.getId(), order.getSampleId(), order.getCustomerName(),
+                order.getQuantity(), order.getStatus());
     }
 
     public void showAllOrders(List<Order> orders) {

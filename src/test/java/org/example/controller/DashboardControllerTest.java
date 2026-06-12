@@ -33,7 +33,7 @@ class DashboardControllerTest {
     }
 
     private Order makeOrder(Long sampleId, int quantity, OrderStatus status) {
-        Order o = new Order(sampleId, quantity, "일반");
+        Order o = new Order(sampleId, "테스트고객", quantity);
         o.setStatus(status);
         return orderRepo.save(o);
     }

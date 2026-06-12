@@ -18,6 +18,9 @@ public class Order {
     @JsonProperty("orderType")
     private String orderType;
 
+    @JsonProperty("customerName")
+    private String customerName;
+
     @JsonProperty("status")
     private OrderStatus status;
 
@@ -26,10 +29,11 @@ public class Order {
 
     public Order() {}
 
-    public Order(Long sampleId, int quantity, String orderType) {
+    public Order(Long sampleId, String customerName, int quantity) {
         this.sampleId = sampleId;
+        this.customerName = customerName;
         this.quantity = quantity;
-        this.orderType = orderType;
+        this.orderType = "일반";
         this.status = OrderStatus.RESERVED;
         this.createdAt = LocalDateTime.now();
     }
@@ -45,6 +49,9 @@ public class Order {
 
     public String getOrderType() { return orderType; }
     public void setOrderType(String orderType) { this.orderType = orderType; }
+
+    public String getCustomerName() { return customerName; }
+    public void setCustomerName(String customerName) { this.customerName = customerName; }
 
     public OrderStatus getStatus() { return status; }
     public void setStatus(OrderStatus status) { this.status = status; }

@@ -24,7 +24,7 @@ class ShippingControllerTest {
     }
 
     private Order makeConfirmedOrder(int quantity) {
-        Order order = new Order(1L, quantity, "일반");
+        Order order = new Order(1L, "테스트고객", quantity);
         order.setStatus(OrderStatus.CONFIRMED);
         return orderRepo.save(order);
     }
@@ -54,7 +54,7 @@ class ShippingControllerTest {
     @DisplayName("CONFIRMED 이외 상태 주문은 목록에 포함되지 않는다")
     void CONFIRMED_이외_상태_주문은_목록에_포함되지_않는다() {
         makeConfirmedOrder(10);
-        Order reserved = new Order(1L, 5, "일반");
+        Order reserved = new Order(1L, "테스트고객", 5);
         orderRepo.save(reserved);
 
         controller.listConfirmedOrders();
@@ -95,7 +95,7 @@ class ShippingControllerTest {
     @Test
     @DisplayName("CONFIRMED가 아닌 주문은 출하할 수 없다")
     void CONFIRMED가_아닌_주문은_출하할_수_없다() {
-        Order reserved = new Order(1L, 10, "일반");
+        Order reserved = new Order(1L, "테스트고객", 10);
         orderRepo.save(reserved);
 
         controller.shipOrder(reserved.getId());

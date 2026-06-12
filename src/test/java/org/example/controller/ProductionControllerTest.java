@@ -34,7 +34,7 @@ class ProductionControllerTest {
     }
 
     private Order makeProducingOrder(int quantity) {
-        Order order = new Order(1L, quantity, "일반");
+        Order order = new Order(1L, "테스트고객", quantity);
         order.setStatus(OrderStatus.PRODUCING);
         return orderRepo.save(order);
     }
@@ -46,7 +46,7 @@ class ProductionControllerTest {
     void PRODUCING_주문_목록을_조회한다() {
         makeProducingOrder(10);
         makeProducingOrder(20);
-        Order reserved = new Order(1L, 5, "일반"); // RESERVED — 제외되어야 함
+        Order reserved = new Order(1L, "테스트고객", 5); // RESERVED — 제외되어야 함
         orderRepo.save(reserved);
 
         controller.listProductionQueue();
@@ -109,7 +109,7 @@ class ProductionControllerTest {
     @Test
     @DisplayName("PRODUCING이 아닌 주문은 생산 완료할 수 없다")
     void PRODUCING이_아닌_주문은_생산_완료할_수_없다() {
-        Order reserved = new Order(1L, 10, "일반"); // RESERVED 상태
+        Order reserved = new Order(1L, "테스트고객", 10); // RESERVED 상태
         orderRepo.save(reserved);
 
         controller.completeProduction(reserved.getId());

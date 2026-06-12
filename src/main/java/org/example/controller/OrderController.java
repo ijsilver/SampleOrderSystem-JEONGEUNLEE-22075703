@@ -21,21 +21,21 @@ public class OrderController {
         this.view = view;
     }
 
-    public void placeOrder(Long sampleId, int quantity, String orderType) {
+    public void placeOrder(Long sampleId, String customerName, int quantity) {
         if (quantity <= 0) {
             view.showError("수량은 1 이상이어야 합니다.");
             return;
         }
-        if (orderType == null || orderType.isBlank()) {
-            view.showError("주문 유형은 비울 수 없습니다.");
+        if (customerName == null || customerName.isBlank()) {
+            view.showError("고객명은 비울 수 없습니다.");
             return;
         }
         if (sampleRepository.findById(sampleId).isEmpty()) {
             view.showError("존재하지 않는 시료 ID입니다: " + sampleId);
             return;
         }
-        orderRepository.save(new Order(sampleId, quantity, orderType));
-        view.showMessage("주문 접수 완료: 시료ID=" + sampleId + ", 수량=" + quantity);
+        orderRepository.save(new Order(sampleId, customerName, quantity));
+        view.showMessage("주문 접수 완료: 시료ID=" + sampleId + ", 고객=" + customerName + ", 수량=" + quantity);
     }
 
     public void listOrders() {

@@ -169,14 +169,15 @@ public class Main {
         try { sampleId = Long.parseLong(sc.nextLine().trim()); }
         catch (NumberFormatException e) { println("  [ERROR] 숫자를 입력해 주세요."); return; }
 
-        print("  수량 > ");
+        print("  고객명 > ");
+        String customerName = sc.nextLine().trim();
+
+        print("  주문 수량 > ");
         int qty;
         try { qty = Integer.parseInt(sc.nextLine().trim()); }
         catch (NumberFormatException e) { println("  [ERROR] 숫자를 입력해 주세요."); return; }
 
-        print("  주문 유형 (일반/긴급) > ");
-        String type = sc.nextLine().trim();
-        orderCtrl.placeOrder(sampleId, qty, type);
+        orderCtrl.placeOrder(sampleId, customerName, qty);
     }
 
     static void doConfirmOrder() {
@@ -282,10 +283,10 @@ public class Main {
         sampleRepo.save(gamma);
 
         // 주문 접수 (RESERVED)
-        orderCtrl.placeOrder(1L, 10, "일반");   // 알파 10개 — 재고 충분 → CONFIRMED 예정
-        orderCtrl.placeOrder(2L, 20, "긴급");   // 베타 20개 — 재고 부족 → PRODUCING 예정
-        orderCtrl.placeOrder(3L, 50, "일반");   // 감마 50개 — 재고 충분 → CONFIRMED 예정
-        orderCtrl.placeOrder(1L, 5,  "긴급");   // 알파 5개  — 재고 충분 → CONFIRMED 예정
+        orderCtrl.placeOrder(1L, "삼성전자", 10);   // 알파 10개 — 재고 충분 → CONFIRMED 예정
+        orderCtrl.placeOrder(2L, "SK하이닉스", 20); // 베타 20개 — 재고 부족 → PRODUCING 예정
+        orderCtrl.placeOrder(3L, "LG전자", 50);     // 감마 50개 — 재고 충분 → CONFIRMED 예정
+        orderCtrl.placeOrder(1L, "현대자동차", 5);  // 알파 5개  — 재고 충분 → CONFIRMED 예정
 
         // 주문 확정 처리 (재고 자동 판단)
         orderRepo.findAll().forEach(o -> orderCtrl.confirmOrder(o.getId()));

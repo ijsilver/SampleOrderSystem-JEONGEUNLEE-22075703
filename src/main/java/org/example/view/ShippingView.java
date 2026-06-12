@@ -7,8 +7,8 @@ import java.util.List;
 public class ShippingView {
 
     public void showConfirmedOrder(Order order) {
-        System.out.printf("  [%d] 시료ID=%d, 주문수량=%d, 유형=%s%n",
-                order.getId(), order.getSampleId(), order.getQuantity(), order.getOrderType());
+        System.out.printf("  [%d] 시료ID=%d, 고객=%s, 주문수량=%d%n",
+                order.getId(), order.getSampleId(), order.getCustomerName(), order.getQuantity());
     }
 
     public void showConfirmedOrders(List<Order> orders) {

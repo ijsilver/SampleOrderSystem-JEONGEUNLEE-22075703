@@ -35,7 +35,7 @@ class OrderControllerTest {
     @Test
     @DisplayName("주문을 정상 접수한다")
     void 주문을_정상_접수한다() {
-        controller.placeOrder(1L, 10, "일반");
+        controller.placeOrder(1L, "홍길동", 10);
 
         assertEquals(1, orderRepo.findAll().size());
         assertTrue(view.messages.stream().anyMatch(m -> m.contains("접수")));
@@ -44,7 +44,7 @@ class OrderControllerTest {
     @Test
     @DisplayName("접수된 주문의 초기 상태는 RESERVED이다")
     void 접수된_주문의_초기_상태는_RESERVED이다() {
-        controller.placeOrder(1L, 10, "일반");
+        controller.placeOrder(1L, "홍길동", 10);
 
         Order saved = orderRepo.findAll().get(0);
         assertEquals(OrderStatus.RESERVED, saved.getStatus());
@@ -53,7 +53,7 @@ class OrderControllerTest {
     @Test
     @DisplayName("수량이 0이면 주문을 거부한다")
     void 수량이_0이면_주문을_거부한다() {
-        controller.placeOrder(1L, 0, "일반");
+        controller.placeOrder(1L, "홍길동", 0);
 
         assertTrue(orderRepo.findAll().isEmpty());
         assertTrue(view.hasError());
@@ -62,25 +62,25 @@ class OrderControllerTest {
     @Test
     @DisplayName("수량이 음수이면 주문을 거부한다")
     void 수량이_음수이면_주문을_거부한다() {
-        controller.placeOrder(1L, -1, "일반");
+        controller.placeOrder(1L, "홍길동", -1);
 
         assertTrue(orderRepo.findAll().isEmpty());
         assertTrue(view.hasError());
     }
 
     @Test
-    @DisplayName("주문 유형이 null이면 주문을 거부한다")
-    void 주문유형이_null이면_주문을_거부한다() {
-        controller.placeOrder(1L, 10, null);
+    @DisplayName("고객명이 null이면 주문을 거부한다")
+    void 고객명이_null이면_주문을_거부한다() {
+        controller.placeOrder(1L, null, 10);
 
         assertTrue(orderRepo.findAll().isEmpty());
         assertTrue(view.hasError());
     }
 
     @Test
-    @DisplayName("주문 유형이 빈 문자열이면 주문을 거부한다")
-    void 주문유형이_빈_문자열이면_주문을_거부한다() {
-        controller.placeOrder(1L, 10, "");
+    @DisplayName("고객명이 빈 문자열이면 주문을 거부한다")
+    void 고객명이_빈_문자열이면_주문을_거부한다() {
+        controller.placeOrder(1L, "", 10);
 
         assertTrue(orderRepo.findAll().isEmpty());
         assertTrue(view.hasError());
@@ -89,7 +89,7 @@ class OrderControllerTest {
     @Test
     @DisplayName("존재하지 않는 시료 ID로 주문하면 거부한다")
     void 존재하지_않는_시료ID로_주문하면_거부한다() {
-        controller.placeOrder(999L, 10, "일반");
+        controller.placeOrder(999L, "홍길동", 10);
 
         assertTrue(orderRepo.findAll().isEmpty());
         assertTrue(view.hasError());
@@ -100,9 +100,9 @@ class OrderControllerTest {
     @Test
     @DisplayName("주문 목록을 조회한다")
     void 주문_목록을_조회한다() {
-        controller.placeOrder(1L, 10, "일반");
-        controller.placeOrder(1L, 5, "긴급");
-        controller.placeOrder(1L, 20, "일반");
+        controller.placeOrder(1L, "홍길동", 10);
+        controller.placeOrder(1L, "김철수", 5);
+        controller.placeOrder(1L, "이영희", 20);
         view.messages.clear();
 
         controller.listOrders();
@@ -127,7 +127,7 @@ class OrderControllerTest {
         sample.setStock(20);
         sampleRepo.update(1L, sample);
 
-        controller.placeOrder(1L, 10, "일반");
+        controller.placeOrder(1L, "홍길동", 10);
         Long orderId = orderRepo.findAll().get(0).getId();
 
         controller.confirmOrder(orderId);
@@ -142,7 +142,7 @@ class OrderControllerTest {
         sample.setStock(5);
         sampleRepo.update(1L, sample);
 
-        controller.placeOrder(1L, 10, "일반");
+        controller.placeOrder(1L, "홍길동", 10);
         Long orderId = orderRepo.findAll().get(0).getId();
 
         controller.confirmOrder(orderId);
@@ -157,7 +157,7 @@ class OrderControllerTest {
         sample.setStock(10);
         sampleRepo.update(1L, sample);
 
-        controller.placeOrder(1L, 10, "일반");
+        controller.placeOrder(1L, "홍길동", 10);
         Long orderId = orderRepo.findAll().get(0).getId();
 
         controller.confirmOrder(orderId);
@@ -180,7 +180,7 @@ class OrderControllerTest {
         sample.setStock(20);
         sampleRepo.update(1L, sample);
 
-        controller.placeOrder(1L, 10, "일반");
+        controller.placeOrder(1L, "홍길동", 10);
         Long orderId = orderRepo.findAll().get(0).getId();
         controller.confirmOrder(orderId);   // CONFIRMED 상태로 전환
         view.errors.clear();
@@ -197,7 +197,7 @@ class OrderControllerTest {
         sample.setStock(20);
         sampleRepo.update(1L, sample);
 
-        controller.placeOrder(1L, 10, "일반");
+        controller.placeOrder(1L, "홍길동", 10);
         Long orderId = orderRepo.findAll().get(0).getId();
 
         controller.confirmOrder(orderId);
@@ -212,7 +212,7 @@ class OrderControllerTest {
         sample.setStock(5);
         sampleRepo.update(1L, sample);
 
-        controller.placeOrder(1L, 10, "일반");
+        controller.placeOrder(1L, "홍길동", 10);
         Long orderId = orderRepo.findAll().get(0).getId();
 
         controller.confirmOrder(orderId);
@@ -225,7 +225,7 @@ class OrderControllerTest {
     @Test
     @DisplayName("RESERVED 주문을 취소하면 REJECTED가 된다")
     void RESERVED_주문을_취소하면_REJECTED가_된다() {
-        controller.placeOrder(1L, 10, "일반");
+        controller.placeOrder(1L, "홍길동", 10);
         Long orderId = orderRepo.findAll().get(0).getId();
 
         controller.cancelOrder(orderId);
@@ -248,7 +248,7 @@ class OrderControllerTest {
         sample.setStock(20);
         sampleRepo.update(1L, sample);
 
-        controller.placeOrder(1L, 10, "일반");
+        controller.placeOrder(1L, "홍길동", 10);
         Long orderId = orderRepo.findAll().get(0).getId();
         controller.confirmOrder(orderId);   // CONFIRMED 상태로 전환
         view.errors.clear();
