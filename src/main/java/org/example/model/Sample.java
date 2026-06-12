@@ -21,6 +21,12 @@ public class Sample {
     @JsonProperty("stock")
     private int stock;
 
+    @JsonProperty("productionCapacity")
+    private int productionCapacity;
+
+    @JsonProperty("productionTime")
+    private int productionTime;
+
     public Sample() {}
 
     public Sample(String name, double yield) {
@@ -43,6 +49,12 @@ public class Sample {
 
     public int getStock() { return stock; }
     public void setStock(int stock) { this.stock = stock; }
+
+    public int getProductionCapacity() { return productionCapacity; }
+    public void setProductionCapacity(int productionCapacity) { this.productionCapacity = productionCapacity; }
+
+    public int getProductionTime() { return productionTime; }
+    public void setProductionTime(int productionTime) { this.productionTime = productionTime; }
 
     @Override
     public String toString() {
