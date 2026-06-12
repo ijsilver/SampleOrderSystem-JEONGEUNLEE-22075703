@@ -8,6 +8,7 @@ import org.example.view.ProductionView;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 public class ProductionController {
 
@@ -29,7 +30,25 @@ public class ProductionController {
                 .filter(o -> o.getStatus() == OrderStatus.PRODUCING)
                 .sorted(Comparator.comparing(Order::getId))
                 .toList();
-        view.showProductionQueue(queue);
+
+        if (queue.isEmpty()) {
+            view.showProductionQueue(queue);
+            return;
+        }
+
+        for (int i = 0; i < queue.size(); i++) {
+            Order order = queue.get(i);
+            Optional<Sample> sampleOpt = sampleRepository.findById(order.getSampleId());
+            if (sampleOpt.isPresent()) {
+                Sample sample = sampleOpt.get();
+                int requiredBatches = (int) Math.ceil(
+                        order.getQuantity() / (sample.getProductionCapacity() * sample.getYield()));
+                int totalMinutes = sample.getProductionTime() * requiredBatches;
+                view.showProductionOrder(i + 1, order, sample.getYield(), requiredBatches, totalMinutes);
+            } else {
+                view.showProductionOrder(i + 1, order, 0, 0, 0);
+            }
+        }
     }
 
     public void completeProduction(Long orderId) {

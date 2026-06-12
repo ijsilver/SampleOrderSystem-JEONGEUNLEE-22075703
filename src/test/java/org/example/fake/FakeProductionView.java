@@ -13,7 +13,7 @@ public class FakeProductionView extends ProductionView {
     public final List<Order> shownOrders = new ArrayList<>();
 
     @Override
-    public void showProductionOrder(int seq, Order order) {
+    public void showProductionOrder(int seq, Order order, double yield, int requiredBatches, int totalMinutes) {
         shownOrders.add(order);
         messages.add(order.toString());
     }
@@ -25,7 +25,7 @@ public class FakeProductionView extends ProductionView {
             return;
         }
         for (int i = 0; i < orders.size(); i++) {
-            showProductionOrder(i + 1, orders.get(i));
+            showProductionOrder(i + 1, orders.get(i), 0, 0, 0);
         }
     }
 
