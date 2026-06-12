@@ -30,7 +30,7 @@ public class OrderController {
             view.showError("고객명은 비울 수 없습니다.");
             return;
         }
-        if (sampleRepository.findById(sampleId).isEmpty()) {
+        if (sampleRepository.findById(sampleId).orElse(null) == null) {
             view.showError("존재하지 않는 시료 ID입니다: " + sampleId);
             return;
         }
@@ -52,7 +52,11 @@ public class OrderController {
             view.showError("RESERVED 상태의 주문만 확정할 수 있습니다.");
             return;
         }
-        Sample sample = sampleRepository.findById(order.getSampleId()).get();
+        Sample sample = sampleRepository.findById(order.getSampleId()).orElse(null);
+        if (sample == null) {
+            view.showError("시료 정보를 찾을 수 없습니다: sampleId=" + order.getSampleId());
+            return;
+        }
         if (sample.getStock() >= order.getQuantity()) {
             confirmWithStock(order, sample);
         } else {
