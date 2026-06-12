@@ -1,113 +1,66 @@
-# Plan.md — TDD 싸이클 #4
+# TDD 싸이클 #5 — ShippingController (출하 처리)
 
-## 목표 기능
-**생산 관리** — `ProductionController.listProductionQueue()` 및 `completeProduction()`
+## 목표
 
-PRD 근거: FR-04-1~5 (생산 큐 조회, 생산 수량 계산, FIFO, 생산 완료 → CONFIRMED)
-
----
-
-## 이번 싸이클에서 변경/추가할 파일
-
-| 파일 | 내용 |
-|------|------|
-| `model/Sample.java` | `productionCapacity`, `productionTime` 필드 추가 |
-| `controller/ProductionController.java` | 생산 큐 조회, 생산 완료 처리 |
-| `view/ProductionView.java` | 생산 정보 출력 View |
-| `fake/FakeProductionView.java` | 테스트용 View |
-| `controller/ProductionControllerTest.java` | 7개 테스트 |
+`CONFIRMED` 상태 주문을 출하 처리(`RELEASE`)하는 `ShippingController`를 구현한다.
 
 ---
 
-## Sample 모델 추가 필드
+## 생성할 파일
 
-생산 수량·시간 계산에 필요한 두 필드를 추가한다.
-
-| 필드 | 타입 | 설명 |
-|------|------|------|
-| `productionCapacity` | int | 1회 생산 용량 |
-| `productionTime` | int | 1회 생산 시간 (분) |
-
-**필요 생산 수량 공식**: `ceil(주문수량 / (productionCapacity × 0.9))`  
-**예상 생산 시간 공식**: `productionTime × 필요생산수량`
+| 파일 | 역할 |
+|---|---|
+| `src/main/java/org/example/controller/ShippingController.java` | 출하 처리 컨트롤러 |
+| `src/main/java/org/example/view/ShippingView.java` | 출하 처리 뷰 |
+| `src/test/java/org/example/fake/FakeShippingView.java` | 테스트용 Fake 뷰 |
+| `src/test/java/org/example/controller/ShippingControllerTest.java` | 테스트 클래스 |
 
 ---
 
-## ProductionController 설계
+## ShippingController 메서드
 
-```java
-public ProductionController(
-    Repository<Order, Long> orderRepository,
-    Repository<Sample, Long> sampleRepository,
-    ProductionView view
-)
-```
+### `listConfirmedOrders()`
+- `CONFIRMED` 상태 주문 목록을 조회해 뷰에 전달한다.
+- `CONFIRMED` 주문이 없으면 "출하 대기 주문 없음" 메시지를 출력한다.
+- `CONFIRMED` 이외 상태의 주문은 포함하지 않는다.
 
-### listProductionQueue()
-- `PRODUCING` 상태 주문만 필터링
-- `createdAt` 오름차순 정렬 (FIFO)
-- 각 주문의 필요 생산 수량, 예상 생산 시간도 함께 출력
-
-### completeProduction(orderId)
-- 주문 미존재 → 오류
-- 주문 상태가 `PRODUCING`이 아님 → 오류
-- 주문 상태 `PRODUCING` → `CONFIRMED` 전환
+### `shipOrder(Long orderId)`
+- 주문 ID로 주문을 찾아 상태를 `CONFIRMED` → `RELEASE`로 변경한다.
+- 성공 시 성공 메시지를 출력한다.
+- 존재하지 않는 주문 ID이면 에러 메시지를 출력하고 종료한다.
+- `CONFIRMED`가 아닌 주문에 출하 처리를 시도하면 에러 메시지를 출력하고 상태를 변경하지 않는다.
 
 ---
 
-## 작성할 테스트 목록
+## 테스트 목록 (7개)
 
-| # | 테스트 메서드명 | 검증 내용 |
-|---|----------------|-----------|
-| 1 | `PRODUCING_주문_목록을_조회한다` | PRODUCING 주문 2건만 출력 (RESERVED는 제외) |
-| 2 | `생산_큐는_FIFO_순서로_조회된다` | 먼저 접수된 주문이 목록 앞에 위치 |
-| 3 | `PRODUCING_주문이_없으면_빈_목록_메시지를_출력한다` | "생산 중인 주문 없음" 출력 |
-| 4 | `생산_완료_처리하면_주문이_CONFIRMED가_된다` | PRODUCING → CONFIRMED |
-| 5 | `생산_완료_시_성공_메시지를_출력한다` | 완료 메시지 포함 확인 |
-| 6 | `존재하지_않는_주문을_생산_완료하면_거부한다` | orderId=999 → 오류 |
-| 7 | `PRODUCING이_아닌_주문은_생산_완료할_수_없다` | RESERVED 주문 → 오류 |
+### listConfirmedOrders — 3개
 
----
+| # | 테스트명 | 검증 내용 |
+|---|---|---|
+| 1 | `CONFIRMED_주문_목록을_조회한다` | CONFIRMED 주문 2개 저장 → `shownOrders.size() == 2` |
+| 2 | `CONFIRMED_주문이_없으면_빈_목록_메시지를_출력한다` | 주문 없음 → messages에 "없음" 포함 |
+| 3 | `CONFIRMED_이외_상태_주문은_목록에_포함되지_않는다` | CONFIRMED 1개 + RESERVED 1개 → `shownOrders.size() == 1` |
 
-## 예상 테스트 구조
+### shipOrder — 4개
 
-```java
-@BeforeEach
-void setUp() {
-    orderRepo = new FakeRepository<>();
-    sampleRepo = new FakeRepository<>();
-    view = new FakeProductionView();
-    controller = new ProductionController(orderRepo, sampleRepo, view);
-
-    // stock=0 → confirmOrder 시 PRODUCING으로 전환됨
-    Sample sample = new Sample("테스트시료", 0.9);
-    sample.setId(1L);
-    sample.setStock(0);
-    sample.setProductionCapacity(100);
-    sample.setProductionTime(30);
-    sampleRepo.save(sample);
-}
-
-// FIFO 검증용 헬퍼: PRODUCING 상태 주문 직접 삽입
-private Order makeProducingOrder(Long sampleId, int quantity) {
-    Order order = new Order(sampleId, quantity, "일반");
-    order.setStatus(OrderStatus.PRODUCING);
-    return orderRepo.save(order);
-}
-```
+| # | 테스트명 | 검증 내용 |
+|---|---|---|
+| 4 | `출하_처리하면_주문이_RELEASE가_된다` | CONFIRMED 주문 → `shipOrder` → status == RELEASE |
+| 5 | `출하_처리_시_성공_메시지를_출력한다` | CONFIRMED 주문 → `shipOrder` → messages에 "완료" 포함 |
+| 6 | `존재하지_않는_주문을_출하하면_거부한다` | ID 999 → `shipOrder` → `hasError() == true` |
+| 7 | `CONFIRMED가_아닌_주문은_출하할_수_없다` | RESERVED 주문 → `shipOrder` → 에러 + 상태 유지(RESERVED) |
 
 ---
 
-## FIFO 구현 방식
+## 의존성
 
-`Order.createdAt`이 `LocalDateTime.now()`로 설정되므로, 동시에 생성되면 순서가 불명확할 수 있다.
-테스트에서는 **orderId(Long) 오름차순**을 FIFO 기준으로 삼고,
-`listProductionQueue()`는 `id` 오름차순으로 정렬한다.
+- `Repository<Order, Long>` — 기존 `FakeRepository<Order>` 재사용
+- `ShippingView` / `FakeShippingView` — messages, shownOrders, errors 캡처
+- 새 도메인 모델 추가 없음
 
 ---
 
-## 다음 싸이클 예고
+## 검토 요청
 
-싸이클 #5: `ShippingController` — 출하 처리
-- CONFIRMED 주문 목록 조회
-- 출하 처리 → RELEASE 전환
+위 Plan을 승인해 주시면 RED 단계(실패 테스트 작성)를 진행합니다.
