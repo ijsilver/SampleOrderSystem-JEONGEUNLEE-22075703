@@ -13,7 +13,7 @@ public class FakeShippingView extends ShippingView {
     public final List<Order> shownOrders = new ArrayList<>();
 
     @Override
-    public void showConfirmedOrder(Order order) {
+    public void showConfirmedOrder(int seq, Order order) {
         shownOrders.add(order);
     }
 
@@ -23,7 +23,9 @@ public class FakeShippingView extends ShippingView {
             showMessage("출하 대기 주문 없음");
             return;
         }
-        orders.forEach(this::showConfirmedOrder);
+        for (int i = 0; i < orders.size(); i++) {
+            showConfirmedOrder(i + 1, orders.get(i));
+        }
     }
 
     @Override
