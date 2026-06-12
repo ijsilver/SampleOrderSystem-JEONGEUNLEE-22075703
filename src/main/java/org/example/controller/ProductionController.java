@@ -74,11 +74,17 @@ public class ProductionController {
             int goodUnits = (int) Math.floor(productionQty * sample.getYield());
             sample.setStock(sample.getStock() + goodUnits - order.getQuantity());
             sampleRepository.update(sample.getId(), sample);
+            order.setProducedQuantity(productionQty);
+            order.setStatus(OrderStatus.CONFIRMED);
+            orderRepository.update(order.getId(), order);
+            view.showMessage(String.format(
+                    "생산 완료: 주문ID=%d | 생산 %d개 → 양품 %d개 | 주문 %d개 확정",
+                    order.getId(), productionQty, goodUnits, order.getQuantity()));
+            return;
         }
         order.setProducedQuantity(order.getProductionQuantity());
         order.setStatus(OrderStatus.CONFIRMED);
         orderRepository.update(order.getId(), order);
-        view.showMessage("생산 완료: 주문ID=" + order.getId()
-                + " (생산=" + order.getProductionQuantity() + "개, 주문완료=" + order.getQuantity() + "개)");
+        view.showMessage("생산 완료: 주문ID=" + order.getId());
     }
 }
