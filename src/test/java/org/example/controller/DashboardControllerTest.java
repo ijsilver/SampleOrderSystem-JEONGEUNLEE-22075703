@@ -1,7 +1,7 @@
 package org.example.controller;
 
 import org.example.fake.FakeDashboardView;
-import org.example.fake.FakeRepository;
+import org.example.repository.InMemoryRepository;
 import org.example.model.Order;
 import org.example.model.OrderStatus;
 import org.example.model.Sample;
@@ -13,15 +13,15 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class DashboardControllerTest {
 
-    private FakeRepository<Order> orderRepo;
-    private FakeRepository<Sample> sampleRepo;
+    private InMemoryRepository<Order> orderRepo;
+    private InMemoryRepository<Sample> sampleRepo;
     private FakeDashboardView view;
     private DashboardController controller;
 
     @BeforeEach
     void setUp() {
-        orderRepo = new FakeRepository<>();
-        sampleRepo = new FakeRepository<>();
+        orderRepo = new InMemoryRepository<>();
+        sampleRepo = new InMemoryRepository<>();
         view = new FakeDashboardView();
         controller = new DashboardController(orderRepo, sampleRepo, view);
     }

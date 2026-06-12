@@ -1,6 +1,6 @@
 package org.example.controller;
 
-import org.example.fake.FakeRepository;
+import org.example.repository.InMemoryRepository;
 import org.example.fake.FakeShippingView;
 import org.example.model.Order;
 import org.example.model.OrderStatus;
@@ -12,13 +12,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ShippingControllerTest {
 
-    private FakeRepository<Order> orderRepo;
+    private InMemoryRepository<Order> orderRepo;
     private FakeShippingView view;
     private ShippingController controller;
 
     @BeforeEach
     void setUp() {
-        orderRepo = new FakeRepository<>();
+        orderRepo = new InMemoryRepository<>();
         view = new FakeShippingView();
         controller = new ShippingController(orderRepo, view);
     }

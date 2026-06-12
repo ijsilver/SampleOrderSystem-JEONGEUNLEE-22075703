@@ -1,6 +1,6 @@
 package org.example.controller;
 
-import org.example.fake.FakeRepository;
+import org.example.repository.InMemoryRepository;
 import org.example.fake.FakeSampleView;
 import org.example.model.Sample;
 import org.junit.jupiter.api.BeforeEach;
@@ -11,13 +11,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SampleControllerTest {
 
-    private FakeRepository<Sample> repo;
+    private InMemoryRepository<Sample> repo;
     private FakeSampleView view;
     private SampleController controller;
 
     @BeforeEach
     void setUp() {
-        repo = new FakeRepository<>();
+        repo = new InMemoryRepository<>();
         view = new FakeSampleView();
         controller = new SampleController(repo, view);
     }
