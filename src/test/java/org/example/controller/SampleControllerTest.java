@@ -27,7 +27,7 @@ class SampleControllerTest {
     @Test
     @DisplayName("시료를 정상 등록한다")
     void 시료를_정상_등록한다() {
-        controller.addSample("테스트시료A", 0.9);
+        controller.addSample("테스트시료A", 0.9, 0, 0);
 
         assertEquals(1, repo.findAll().size());
         assertEquals("테스트시료A", repo.findAll().get(0).getName());
@@ -37,7 +37,7 @@ class SampleControllerTest {
     @Test
     @DisplayName("이름이 빈 문자열이면 등록을 거부한다")
     void 이름이_빈_문자열이면_등록을_거부한다() {
-        controller.addSample("", 0.9);
+        controller.addSample("", 0.9, 0, 0);
 
         assertTrue(repo.findAll().isEmpty());
         assertTrue(view.hasError());
@@ -46,7 +46,7 @@ class SampleControllerTest {
     @Test
     @DisplayName("이름이 공백만 있으면 등록을 거부한다")
     void 이름이_공백만_있으면_등록을_거부한다() {
-        controller.addSample("   ", 0.9);
+        controller.addSample("   ", 0.9, 0, 0);
 
         assertTrue(repo.findAll().isEmpty());
         assertTrue(view.hasError());
@@ -55,7 +55,7 @@ class SampleControllerTest {
     @Test
     @DisplayName("이름이 null이면 등록을 거부한다")
     void 이름이_null이면_등록을_거부한다() {
-        controller.addSample(null, 0.9);
+        controller.addSample(null, 0.9, 0, 0);
 
         assertTrue(repo.findAll().isEmpty());
         assertTrue(view.hasError());
@@ -64,7 +64,7 @@ class SampleControllerTest {
     @Test
     @DisplayName("수율이 0 미만이면 등록을 거부한다")
     void 수율이_0미만이면_등록을_거부한다() {
-        controller.addSample("시료A", -0.01);
+        controller.addSample("시료A", -0.01, 0, 0);
 
         assertTrue(repo.findAll().isEmpty());
         assertTrue(view.hasError());
@@ -73,7 +73,7 @@ class SampleControllerTest {
     @Test
     @DisplayName("수율이 1 초과이면 등록을 거부한다")
     void 수율이_1초과이면_등록을_거부한다() {
-        controller.addSample("시료A", 1.01);
+        controller.addSample("시료A", 1.01, 0, 0);
 
         assertTrue(repo.findAll().isEmpty());
         assertTrue(view.hasError());
@@ -84,8 +84,8 @@ class SampleControllerTest {
     @Test
     @DisplayName("전체 시료 목록을 조회한다")
     void 전체_시료_목록을_조회한다() {
-        controller.addSample("시료A", 0.9);
-        controller.addSample("시료B", 0.8);
+        controller.addSample("시료A", 0.9, 0, 0);
+        controller.addSample("시료B", 0.8, 0, 0);
         view.messages.clear();
 
         controller.listSamples();
@@ -106,9 +106,9 @@ class SampleControllerTest {
     @Test
     @DisplayName("이름으로 시료를 검색한다")
     void 이름으로_시료를_검색한다() {
-        controller.addSample("알파시료", 0.9);
-        controller.addSample("베타시료", 0.8);
-        controller.addSample("알파베타시료", 0.7);
+        controller.addSample("알파시료", 0.9, 0, 0);
+        controller.addSample("베타시료", 0.8, 0, 0);
+        controller.addSample("알파베타시료", 0.7, 0, 0);
         view.messages.clear();
 
         controller.searchByName("알파");
@@ -119,8 +119,8 @@ class SampleControllerTest {
     @Test
     @DisplayName("검색어가 빈 문자열이면 전체 시료를 반환한다")
     void 검색어가_빈_문자열이면_전체_시료를_반환한다() {
-        controller.addSample("시료A", 0.9);
-        controller.addSample("시료B", 0.8);
+        controller.addSample("시료A", 0.9, 0, 0);
+        controller.addSample("시료B", 0.8, 0, 0);
         view.messages.clear();
 
         controller.searchByName("");

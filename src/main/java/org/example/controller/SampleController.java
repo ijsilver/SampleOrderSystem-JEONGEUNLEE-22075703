@@ -16,7 +16,7 @@ public class SampleController {
         this.view = view;
     }
 
-    public void addSample(String name, double yield) {
+    public void addSample(String name, double yield, int stock, int productionTime) {
         if (name == null || name.isBlank()) {
             view.showError("시료 이름은 비울 수 없습니다.");
             return;
@@ -25,7 +25,10 @@ public class SampleController {
             view.showError("수율은 0.0 이상 1.0 이하여야 합니다.");
             return;
         }
-        repository.save(new Sample(name.trim(), yield));
+        Sample sample = new Sample(name.trim(), yield);
+        sample.setStock(stock);
+        sample.setProductionTime(productionTime);
+        repository.save(sample);
         view.showMessage("시료 등록 완료: " + name.trim());
     }
 

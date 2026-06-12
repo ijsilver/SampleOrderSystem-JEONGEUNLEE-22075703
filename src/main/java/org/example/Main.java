@@ -114,17 +114,7 @@ public class Main {
         try { time = Integer.parseInt(sc.nextLine().trim()); }
         catch (NumberFormatException e) { println("  [ERROR] 숫자를 입력해 주세요."); return; }
 
-        sampleCtrl.addSample(name, yield);
-
-        // addSample 후 재고/생산 정보 업데이트
-        sampleRepo.findAll().stream()
-                .filter(s -> s.getName().equals(name))
-                .reduce((a, b) -> b)
-                .ifPresent(s -> {
-                    s.setStock(stock);
-                    s.setProductionTime(time);
-                    sampleRepo.update(s.getId(), s);
-                });
+        sampleCtrl.addSample(name, yield, stock, time);
     }
 
     static void doSearchSample() {
@@ -261,18 +251,9 @@ public class Main {
     // ── 더미 데이터 ───────────────────────────────────────────────────────────
 
     static void initDummyData() {
-        // 시료 3종 등록
-        Sample alpha = new Sample("알파-100", 0.92);
-        alpha.setStock(50); alpha.setProductionTime(30);
-        sampleRepo.save(alpha);
-
-        Sample beta = new Sample("베타-200", 0.85);
-        beta.setStock(3); beta.setProductionTime(45);
-        sampleRepo.save(beta);
-
-        Sample gamma = new Sample("감마-300X", 0.78);
-        gamma.setStock(200); gamma.setProductionTime(60);
-        sampleRepo.save(gamma);
+        sampleCtrl.addSample("알파-100",  0.92, 50,  30);
+        sampleCtrl.addSample("베타-200",  0.85,  3,  45);
+        sampleCtrl.addSample("감마-300X", 0.78, 200, 60);
 
         // 주문 접수 (RESERVED)
         orderCtrl.placeOrder(1L, "삼성전자", 10);   // 알파 10개 — 재고 충분 → CONFIRMED 예정
