@@ -94,12 +94,12 @@ class ProductionControllerTest {
     void 생산_완료_시_productionQuantity가_producedQuantity에_반영된다() {
         // productionQuantity=17이면 생산 완료 후 producedQuantity도 17
         Order order = makeProducingOrder(20);
-        order.setProductionQuantity(17);
+        order.setRequiredProductionQty(17);
         orderRepo.update(order.getId(), order);
 
         controller.completeProduction();
 
-        assertEquals(17, orderRepo.findById(order.getId()).get().getProducedQuantity());
+        assertEquals(17, orderRepo.findById(order.getId()).get().getCompletedProductionQty());
     }
 
     @Test
@@ -144,7 +144,7 @@ class ProductionControllerTest {
         sampleRepo.update(1L, sample);
 
         Order order = makeProducingOrder(20);
-        order.setProductionQuantity(17);
+        order.setRequiredProductionQty(17);
         orderRepo.update(order.getId(), order);
 
         controller.completeProduction();
@@ -159,7 +159,7 @@ class ProductionControllerTest {
         // goodUnits = floor(12*0.9) = 10
         // stock: 0+10-10 = 0
         Order order = makeProducingOrder(10);
-        order.setProductionQuantity(12);
+        order.setRequiredProductionQty(12);
         orderRepo.update(order.getId(), order);
 
         controller.completeProduction();

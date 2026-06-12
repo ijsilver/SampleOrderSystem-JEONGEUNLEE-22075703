@@ -46,7 +46,7 @@ public class ProductionController {
                 continue;
             }
             int timePerUnit   = sample.getProductionTime();
-            int remaining     = order.getProductionQuantity() - order.getProducedQuantity();
+            int remaining     = order.getRequiredProductionQty() - order.getCompletedProductionQty();
             int remainMinutes = remaining * timePerUnit;
             long elapsedMinutes = order.getProductionStartedAt() != null
                     ? Duration.between(order.getProductionStartedAt(), now).toMinutes()
@@ -70,11 +70,11 @@ public class ProductionController {
             view.showError("시료 정보를 찾을 수 없습니다: sampleId=" + order.getSampleId());
             return;
         }
-        int productionQty = order.getProductionQuantity();
+        int productionQty = order.getRequiredProductionQty();
         int goodUnits = (int) Math.floor(productionQty * sample.getYield());
         sample.setStock(sample.getStock() + goodUnits - order.getQuantity());
         sampleRepository.update(sample.getId(), sample);
-        order.setProducedQuantity(productionQty);
+        order.setCompletedProductionQty(productionQty);
         order.setStatus(OrderStatus.CONFIRMED);
         orderRepository.update(order.getId(), order);
         view.showMessage(String.format(

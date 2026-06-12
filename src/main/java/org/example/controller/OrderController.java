@@ -75,7 +75,7 @@ public class OrderController {
     private void confirmWithProduction(Order order, Sample sample) {
         int shortage = order.getQuantity() - sample.getStock();
         int productionQty = (int) Math.ceil(shortage / sample.getYield());
-        order.setProductionQuantity(productionQty);
+        order.setRequiredProductionQty(productionQty);
         order.setStatus(OrderStatus.PRODUCING);
         view.showMessage("재고 부족 — 생산 등록: " + order.getId() + " (생산수량=" + productionQty + ")");
     }

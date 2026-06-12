@@ -234,7 +234,7 @@ class OrderControllerTest {
 
         controller.confirmOrder(orderId);
 
-        assertEquals(17, orderRepo.findById(orderId).get().getProductionQuantity());
+        assertEquals(17, orderRepo.findById(orderId).get().getRequiredProductionQty());
     }
 
     @Test
@@ -251,7 +251,7 @@ class OrderControllerTest {
 
         controller.confirmOrder(orderId);
 
-        assertEquals(12, orderRepo.findById(orderId).get().getProductionQuantity());
+        assertEquals(12, orderRepo.findById(orderId).get().getRequiredProductionQty());
     }
 
     // ── cancelOrder ──────────────────────────────────────────────────────────

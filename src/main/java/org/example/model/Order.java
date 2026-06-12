@@ -21,11 +21,11 @@ public class Order {
     @JsonProperty("customerName")
     private String customerName;
 
-    @JsonProperty("producedQuantity")
-    private int producedQuantity;
+    @JsonProperty("completedProductionQty")
+    private int completedProductionQty;
 
-    @JsonProperty("productionQuantity")
-    private int productionQuantity;
+    @JsonProperty("requiredProductionQty")
+    private int requiredProductionQty;
 
     @JsonProperty("status")
     private OrderStatus status;
@@ -62,11 +62,11 @@ public class Order {
     public String getCustomerName() { return customerName; }
     public void setCustomerName(String customerName) { this.customerName = customerName; }
 
-    public int getProducedQuantity() { return producedQuantity; }
-    public void setProducedQuantity(int producedQuantity) { this.producedQuantity = producedQuantity; }
+    public int getCompletedProductionQty() { return completedProductionQty; }
+    public void setCompletedProductionQty(int completedProductionQty) { this.completedProductionQty = completedProductionQty; }
 
-    public int getProductionQuantity() { return productionQuantity; }
-    public void setProductionQuantity(int productionQuantity) { this.productionQuantity = productionQuantity; }
+    public int getRequiredProductionQty() { return requiredProductionQty; }
+    public void setRequiredProductionQty(int requiredProductionQty) { this.requiredProductionQty = requiredProductionQty; }
 
     public OrderStatus getStatus() { return status; }
     public void setStatus(OrderStatus status) {
