@@ -42,17 +42,18 @@ public class ProductionController {
             Order order = queue.get(i);
             Sample sample = sampleRepository.findById(order.getSampleId()).orElse(null);
             if (sample == null) {
-                view.showProductionOrder(i + 1, order, 0, 0, 0, 0);
+                view.showProductionOrder(i + 1, order, 0, 0, 0, 0, 0);
                 continue;
             }
-            int timePerUnit   = sample.getProductionTime();
-            int remaining     = order.getRequiredProductionQty() - order.getCompletedProductionQty();
-            int remainMinutes = remaining * timePerUnit;
+            int timePerUnit     = sample.getProductionTime();
+            int remaining       = order.getRequiredProductionQty() - order.getCompletedProductionQty();
+            int remainMinutes   = remaining * timePerUnit;
+            int expectedGood    = (int) Math.floor(order.getRequiredProductionQty() * sample.getYield());
             long elapsedMinutes = order.getProductionStartedAt() != null
                     ? Duration.between(order.getProductionStartedAt(), now).toMinutes()
                     : 0;
             view.showProductionOrder(i + 1, order, sample.getYield(),
-                    timePerUnit, remainMinutes, elapsedMinutes);
+                    timePerUnit, remainMinutes, elapsedMinutes, expectedGood);
         }
     }
 

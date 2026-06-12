@@ -14,7 +14,8 @@ public class FakeProductionView extends ProductionView {
 
     @Override
     public void showProductionOrder(int seq, Order order, double yield,
-                                    int timePerUnit, int remainMinutes, long elapsedMinutes) {
+                                    int timePerUnit, int remainMinutes, long elapsedMinutes,
+                                    int expectedGoodUnits) {
         shownOrders.add(order);
         messages.add(order.toString());
     }
@@ -26,7 +27,7 @@ public class FakeProductionView extends ProductionView {
             return;
         }
         for (int i = 0; i < orders.size(); i++) {
-            showProductionOrder(i + 1, orders.get(i), 0, 0, 0, 0);
+            showProductionOrder(i + 1, orders.get(i), 0, 0, 0, 0, 0);
         }
     }
 
